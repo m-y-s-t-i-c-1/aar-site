@@ -12,7 +12,7 @@ a{color:inherit;text-decoration:none}
 .ln{display:block;overflow:hidden;padding-bottom:.06em}
 .ln i{display:block;font-style:normal}
 .ln:nth-child(2){padding-left:.5em}
-.frame{position:relative;z-index:1;justify-self:end;width:min(34vw,460px);aspect-ratio:3/4;touch-action:pan-y;cursor:crosshair}
+.frame{position:relative;z-index:1;justify-self:end;width:min(34vw,460px);aspect-ratio:3/4;touch-action:pan-y;cursor:crosshair;outline:1px solid rgba(239,232,220,.2);outline-offset:10px}
 #reveal{width:100%;height:100%;display:block}
 .frame figcaption{position:absolute;left:0;top:100%;margin-top:10px;font:12px var(--mono);color:var(--dim)}
 .frame em{font-family:"Caveat",cursive;font-size:1.5em;color:var(--crimson);margin-left:.6em}

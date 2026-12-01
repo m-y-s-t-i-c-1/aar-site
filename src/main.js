@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 gsap.registerPlugin(ScrollTrigger);
 
 const BASE = import.meta.env.BASE_URL;
@@ -82,9 +83,9 @@ function drawReveal(now) {
     tctx.fillStyle = g; tctx.beginPath(); tctx.arc(x, y, r, 0, 7); tctx.fill();
   }
   ctx.clearRect(0, 0, W, H);
-  paint(ctx, imgs.a, 'portrait.jpg (professional)', '#2a2623', '#141210');
+  paint(ctx, imgs.a, 'portrait.jpg (professional)', '#4a443d', '#201c19');
   lctx.globalCompositeOperation = 'source-over'; lctx.clearRect(0, 0, W, H);
-  paint(lctx, imgs.b, 'equestrian.jpg', '#7a1220', '#1b0c0e');
+  paint(lctx, imgs.b, 'equestrian.jpg', '#b3162a', '#3a0d14');
   lctx.globalCompositeOperation = 'destination-in'; lctx.drawImage(trail, 0, 0);
   ctx.drawImage(layer, 0, 0);
 }
@@ -93,11 +94,13 @@ const hero = document.getElementById('hero');
 const kc = document.getElementById('knot');
 const renderer = new THREE.WebGLRenderer({ canvas: kc, alpha: true, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 const cam = new THREE.PerspectiveCamera(35, 1, 0.1, 50); cam.position.z = 7;
 const knot = new THREE.Mesh(
   new THREE.TorusKnotGeometry(1.1, 0.38, 220, 32, 2, 3),
-  new THREE.MeshPhysicalMaterial({ color: 0x100e0d, metalness: 0.35, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.12 })
+  new THREE.MeshPhysicalMaterial({ color: 0x100e0d, metalness: 0.55, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.6 })
 );
 scene.add(knot);
 const key = new THREE.DirectionalLight(0xefe8dc, 2.4); key.position.set(3, 4, 5);
@@ -107,8 +110,8 @@ function sizeKnot() {
   const w = hero.clientWidth, h = hero.clientHeight;
   renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
   const wide = w / h > 1;
-  knot.position.set(wide ? 0.6 : 0, wide ? -0.2 : 1.3, 0);
-  knot.scale.setScalar(wide ? 1.15 : 0.8);
+  knot.position.set(wide ? 1.3 : 0, wide ? -0.1 : 1.3, 0);
+  knot.scale.setScalar(wide ? 0.75 : 0.7);
 }
 sizeKnot(); addEventListener('resize', sizeKnot);
 const m = { x: 0, y: 0 };
