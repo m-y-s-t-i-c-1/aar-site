@@ -9,13 +9,11 @@ const BASE = import.meta.env.BASE_URL;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches;
 
-/* ceas Boston */
 const clockEl = document.getElementById('clock');
 const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'America/New_York' });
 const tick = () => (clockEl.textContent = fmt.format(new Date()));
 tick(); setInterval(tick, 30000);
 
-/* scroll lin */
 if (!reduce) {
   const lenis = new Lenis();
   lenis.on('scroll', ScrollTrigger.update);
@@ -23,12 +21,9 @@ if (!reduce) {
   gsap.ticker.lagSmoothing(0);
 }
 
-/* intrare: numele urcă linie cu linie (singurul moment orchestrat la încărcare) */
 if (!reduce) gsap.from('.ln i', { yPercent: 105, duration: 1.3, stagger: 0.14, ease: 'power4.out', delay: 0.15 });
 
-/* ---- liquid reveal: portret (A) -> echitație (B), pe Canvas ----
-   Pune pozele în public/img/portrait.jpg și public/img/equestrian.jpg.
-   Până atunci apar placeholdere. */
+
 const frame = document.getElementById('frame');
 const cv = document.getElementById('reveal'), ctx = cv.getContext('2d');
 const trail = document.createElement('canvas'), tctx = trail.getContext('2d');
@@ -67,7 +62,6 @@ frame.addEventListener('pointermove', e => {
 });
 
 function drawReveal(now) {
-  // dacă nu se atinge nimic, blobul se plimbă singur (pe mobil nu există hover)
   if (reduce || now - lastMove > 2500) {
     const t = now / 1000;
     p.tx = W / 2 + Math.cos(t * 0.7) * W * 0.28; p.ty = H / 2 + Math.sin(t * 0.9) * H * 0.24;
@@ -95,7 +89,6 @@ function drawReveal(now) {
   ctx.drawImage(layer, 0, 0);
 }
 
-/* ---- obiect 3D (torus knot), reacționează la pointer ---- */
 const hero = document.getElementById('hero');
 const kc = document.getElementById('knot');
 const renderer = new THREE.WebGLRenderer({ canvas: kc, alpha: true, antialias: true });
@@ -137,7 +130,6 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 
-/* ---- scroll: textul din capitol se aprinde cuvânt cu cuvânt ---- */
 const st = document.querySelector('.statement');
 if (!reduce) {
   st.innerHTML = st.textContent.split(' ').map(w => `<span class="w">${w}</span>`).join(' ');
