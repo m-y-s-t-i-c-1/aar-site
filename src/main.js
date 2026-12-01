@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { initLiquid } from './liquid.js';
 gsap.registerPlugin(ScrollTrigger);
 
 const BASE = import.meta.env.BASE_URL;
@@ -24,82 +25,18 @@ if (!reduce) {
 
 if (!reduce) gsap.from('.ln i', { yPercent: 105, duration: 1.3, stagger: 0.14, ease: 'power4.out', delay: 0.15 });
 
-
-const frame = document.getElementById('frame');
-const cv = document.getElementById('reveal'), ctx = cv.getContext('2d');
-const trail = document.createElement('canvas'), tctx = trail.getContext('2d');
-const layer = document.createElement('canvas'), lctx = layer.getContext('2d');
-let W = 1, H = 1, dpr = 1;
-const imgs = { a: null, b: null };
-const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-Promise.all([load(BASE + 'img/portrait.jpg'), load(BASE + 'img/equestrian.jpg')]).then(([a, b]) => { imgs.a = a; imgs.b = b; });
-
-function paint(g, img, label, c1, c2) {
-  if (img) {
-    const s = Math.max(W / img.width, H / img.height), w = img.width * s, h = img.height * s;
-    g.drawImage(img, (W - w) / 2, (H - h) / 2, w, h); return;
-  }
-  const gr = g.createLinearGradient(0, 0, W, H);
-  gr.addColorStop(0, c1); gr.addColorStop(1, c2);
-  g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  g.fillStyle = 'rgba(239,232,220,.55)'; g.textAlign = 'center';
-  g.font = `${13 * dpr}px "JetBrains Mono",monospace`; g.fillText(label, W / 2, H / 2);
-}
-function size() {
-  dpr = Math.min(devicePixelRatio || 1, 2);
-  const r = frame.getBoundingClientRect();
-  W = Math.max(1, Math.round(r.width * dpr)); H = Math.max(1, Math.round(r.height * dpr));
-  [cv, trail, layer].forEach(c => { c.width = W; c.height = H; });
-}
-size(); addEventListener('resize', size);
-
-const p = { x: 0, y: 0, tx: 0, ty: 0 };
-let lastMove = -1e5;
-p.x = p.tx = W / 2; p.y = p.ty = H / 2;
-frame.addEventListener('pointermove', e => {
-  const r = frame.getBoundingClientRect();
-  p.tx = (e.clientX - r.left) * dpr; p.ty = (e.clientY - r.top) * dpr;
-  lastMove = performance.now();
-});
-
-function drawReveal(now) {
-  if (reduce || now - lastMove > 2500) {
-    const t = now / 1000;
-    p.tx = W / 2 + Math.cos(t * 0.7) * W * 0.28; p.ty = H / 2 + Math.sin(t * 0.9) * H * 0.24;
-  }
-  const px = p.x, py = p.y;
-  p.x += (p.tx - p.x) * 0.14; p.y += (p.ty - p.y) * 0.14;
-  const speed = Math.hypot(p.x - px, p.y - py);
-  const r = W * (coarse ? 0.2 : 0.16) + Math.min(speed * 2.2, W * 0.08);
-
-  tctx.globalCompositeOperation = 'destination-out';
-  tctx.fillStyle = 'rgba(0,0,0,.05)'; tctx.fillRect(0, 0, W, H);
-  tctx.globalCompositeOperation = 'source-over';
-  const steps = Math.max(1, Math.ceil(speed / (r * 0.25)));
-  for (let i = 1; i <= steps; i++) {
-    const x = px + (p.x - px) * i / steps, y = py + (p.y - py) * i / steps;
-    const g = tctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.6, 'rgba(255,255,255,.92)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-    tctx.fillStyle = g; tctx.beginPath(); tctx.arc(x, y, r, 0, 7); tctx.fill();
-  }
-  ctx.clearRect(0, 0, W, H);
-  paint(ctx, imgs.a, 'portrait.jpg (professional)', '#4a443d', '#201c19');
-  lctx.globalCompositeOperation = 'source-over'; lctx.clearRect(0, 0, W, H);
-  paint(lctx, imgs.b, 'equestrian.jpg', '#b3162a', '#3a0d14');
-  lctx.globalCompositeOperation = 'destination-in'; lctx.drawImage(trail, 0, 0);
-  ctx.drawImage(layer, 0, 0);
-}
+const liquid = initLiquid(document.getElementById('frame'), document.getElementById('reveal'), { base: BASE, reduce, coarse });
+addEventListener('resize', liquid.size);
 
 const hero = document.getElementById('hero');
-const kc = document.getElementById('knot');
-const renderer = new THREE.WebGLRenderer({ canvas: kc, alpha: true, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('knot'), alpha: true, antialias: !coarse });
+renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const scene = new THREE.Scene();
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 const cam = new THREE.PerspectiveCamera(35, 1, 0.1, 50); cam.position.z = 7;
 const knot = new THREE.Mesh(
-  new THREE.TorusKnotGeometry(1.1, 0.38, 220, 32, 2, 3),
+  new THREE.TorusKnotGeometry(1.1, 0.38, coarse ? 110 : 220, coarse ? 14 : 32, 2, 3),
   new THREE.MeshPhysicalMaterial({ color: 0x100e0d, metalness: 0.55, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.6 })
 );
 scene.add(knot);
@@ -125,7 +62,7 @@ new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(hero);
 function loop(now) {
   requestAnimationFrame(loop);
   if (!visible) return;
-  drawReveal(now);
+  liquid.draw(now);
   const t = reduce ? 0 : now / 1000;
   knot.rotation.y += (m.x * 0.9 + t * 0.15 - knot.rotation.y) * 0.04;
   knot.rotation.x += (m.y * 0.6 + 0.4 - knot.rotation.x) * 0.04;
@@ -133,9 +70,18 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 
-const st = document.querySelector('.statement');
 if (!reduce) {
+  const st = document.querySelector('.statement');
   st.innerHTML = st.textContent.split(' ').map(w => `<span class="w">${w}</span>`).join(' ');
   gsap.fromTo('.w', { opacity: 0.15 }, { opacity: 1, stagger: 0.1, ease: 'none',
     scrollTrigger: { trigger: st, start: 'top 80%', end: 'bottom 45%', scrub: true } });
+
+  gsap.utils.toArray('.shot').forEach(el => gsap.fromTo(el,
+    { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 40%', scrub: true } }));
+
+  gsap.timeline({ scrollTrigger: { trigger: '#off', start: 'top top', end: '+=130%', pin: true, scrub: 1, anticipatePin: 1 } })
+    .fromTo('.off-bg', { clipPath: 'circle(0% at 50% 60%)' }, { clipPath: 'circle(150% at 50% 60%)', ease: 'power2.inOut', duration: 1 })
+    .fromTo('.off-h', { xPercent: 25 }, { xPercent: -18, ease: 'none', duration: 1.6 }, 0);
 }
+document.fonts.ready.then(() => ScrollTrigger.refresh());
