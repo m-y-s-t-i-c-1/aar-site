@@ -21,17 +21,24 @@ const LINKS = [
   ['05', 'Contact', 'contact.html', 'contact.html'],
 ];
 
-const BOOT = `<style>html{background:#0d0c0b}</style>
+// paginile din meniu se incarca din timp (prefetch imediat, prerender la hover), deci click-ul e instant
+const SPEC = JSON.stringify({
+  prefetch: [{ where: { selector_matches: '.bar a, .menu a, .foot a:not([data-top])' }, eagerness: 'eager' }],
+  prerender: [{ where: { selector_matches: '.bar a, .menu a' }, eagerness: 'moderate' }],
+});
+
+const BOOT = `<style>html{background:#0d0c0b}@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}</style>
+<script type="speculationrules">${SPEC}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<script>(function(){var d=document.documentElement;d.classList.add('js');try{var s=sessionStorage;if(s.getItem('aar-wipe')){d.classList.add('wiping')}else if(d.hasAttribute('data-home')&&!s.getItem('aar-seen')){d.classList.add('loading');s.setItem('aar-seen','1')}}catch(e){}setTimeout(function(){d.classList.remove('loading','wiping')},6000)})()</script>`;
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var s=sessionStorage;if(d.hasAttribute('data-home')&&!s.getItem('aar-seen')){d.classList.add('loading');s.setItem('aar-seen','1')}}catch(e){}setTimeout(function(){d.classList.remove('loading')},6000)})()</script>`;
 
 const navHtml = file => {
   const cur = file === 'insight.html' ? 'insights.html' : file;
   const links = LINKS.map(([n, label, href, page]) => `<a href="${href}"${page === cur ? ' aria-current="page"' : ''}><i>${n}</i>${label}</a>`).join('');
   const big = LINKS.map(([n, label, href]) => `<a href="${href}"><i>${n}</i>${label}</a>`).join('');
-  return `<div class="wipe" aria-hidden="true"></div><div class="rail" aria-hidden="true"><i></i></div>
+  return `<div class="rail" aria-hidden="true"><i></i></div>
 <header class="bar"><nav class="nav" aria-label="Primary">${links}</nav><a class="logo" href="./" aria-label="Ali Abbas Rizvi, home"><b></b>A.A.R.</a><button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span></span><span></span><span class="sr">Menu</span></button></header>
 <div class="menu" id="menu"><nav aria-label="Menu">${big}</nav><p class="mono">Boston, MA</p></div>`;
 };
