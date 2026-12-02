@@ -21,7 +21,8 @@ const LINKS = [
   ['05', 'Contact', 'contact.html', 'contact.html'],
 ];
 
-const BOOT = `<link rel="preconnect" href="https://fonts.googleapis.com">
+const BOOT = `<style>html{background:#0d0c0b}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script>(function(){var d=document.documentElement;d.classList.add('js');try{var s=sessionStorage;if(s.getItem('aar-wipe')){d.classList.add('wiping')}else if(d.hasAttribute('data-home')&&!s.getItem('aar-seen')){d.classList.add('loading');s.setItem('aar-seen','1')}}catch(e){}setTimeout(function(){d.classList.remove('loading','wiping')},6000)})()</script>`;

@@ -1,4 +1,3 @@
-import './site.css';
 import { initShell, reveal, esc } from './shell.js';
 import { JOBS, loadJobs } from './content.js';
 

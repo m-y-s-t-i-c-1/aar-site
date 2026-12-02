@@ -1,7 +1,6 @@
-import './site.css';
-import { gsap, ScrollTrigger, initShell, getLenis, setBg, paint, reveal, glow, esc, reduce, coarse, BASE } from './shell.js';
+import { gsap, ScrollTrigger, initShell, getLenis, setBg, paint, reveal, esc, reduce, coarse, BASE } from './shell.js';
 import { initLiquid } from './liquid.js';
-import { PROJECTS, loadProjects, loadSettings, fillContact } from './content.js';
+import { PROJECTS, loadProjects, loadSettings } from './content.js';
 
 const ready = initShell();
 const mobileNative = matchMedia('(max-width: 860px), (prefers-reduced-motion: reduce)');
@@ -100,14 +99,11 @@ if (!reduce) {
   });
 }
 
-/* ---------- 5) CONTACT ---------- */
-glow(document.querySelector('.cta'));
 reveal();
 
 /* ---------- continut din Sanity (peste cel implicit, fara sa blocheze pagina) ---------- */
 loadSettings().then(s => {
   if (s.statement) statement(s.statement);
-  fillContact(s);
   ScrollTrigger.refresh();
 });
 loadProjects().then(list => { if (list) { renderSlides(list); ScrollTrigger.refresh(); } });

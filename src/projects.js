@@ -1,4 +1,3 @@
-import './site.css';
 import { gsap, initShell, reveal, paint, esc, reduce } from './shell.js';
 import { PROJECTS, CATS, loadProjects } from './content.js';
 

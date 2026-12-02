@@ -1,4 +1,3 @@
-import './site.css';
 import { initShell, reveal, paint, esc } from './shell.js';
 import { sanity, fmtDate } from './data.js';
 

@@ -1,4 +1,3 @@
-import './site.css';
 import { initShell } from './shell.js';
 
 // 404.html e servit de pe orice cale, deci linkurile se refac din base.

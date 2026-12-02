@@ -111,8 +111,19 @@ function links(wipe) {
     if (reduce) return;
     e.preventDefault(); setMenu(false);
     try { sessionStorage.setItem('aar-wipe', '1'); } catch {}
-    gsap.fromTo(wipe, { yPercent: 100 }, { yPercent: 0, duration: 0.7, ease: 'power4.inOut', onComplete: () => (location.href = a.href) });
+    gsap.fromTo(wipe, { yPercent: 100 }, { yPercent: 0, duration: 0.55, ease: 'power4.inOut', onComplete: () => (location.href = a.href) });
   });
+  // incarca pagina urmatoare din timp, cand cursorul trece peste link (sau degetul atinge)
+  const warm = new Set();
+  const prefetch = e => {
+    const a = e.target.closest?.('a[href]');
+    if (!a || a.target || a.hasAttribute('download')) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || u.pathname === location.pathname || warm.has(u.pathname)) return;
+    warm.add(u.pathname);
+    const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u.href; document.head.append(l);
+  };
+  document.addEventListener('pointerover', prefetch); document.addEventListener('touchstart', prefetch, { passive: true });
   // butonul Back din browser (bfcache): scoate panoul
   addEventListener('pageshow', e => {
     if (!e.persisted) return;
@@ -122,14 +133,22 @@ function links(wipe) {
 }
 
 /* intrare: panou rosu care urca (intre pagini) sau loader cu numarator (prima vizita pe home) */
+// panoul ramane peste pagina pana sunt gata fonturile (max 1.5s), ca sa nu se vada schimbarea de font
+const fontsReady = () => Promise.race([
+  document.fonts?.load ? Promise.all(['400 1em "Bodoni Moda"', 'italic 400 1em "Bodoni Moda"', '400 1em "JetBrains Mono"'].map(f => document.fonts.load(f))).catch(() => {}) : Promise.resolve(),
+  new Promise(r => setTimeout(r, 1500)),
+]);
+
 function intro(wipe) {
   return new Promise(res => {
     const loader = document.querySelector('.loader');
     if (html.classList.contains('wiping')) {
       try { sessionStorage.removeItem('aar-wipe'); } catch {}
       gsap.set(wipe, { yPercent: 0 });
-      gsap.to(wipe, { yPercent: -100, duration: 0.9, delay: 0.05, ease: 'power4.inOut', onComplete() { html.classList.remove('wiping'); gsap.set(wipe, { clearProps: 'transform' }); } });
-      gsap.delayedCall(0.55, res);
+      fontsReady().then(() => {
+        gsap.to(wipe, { yPercent: -100, duration: 0.8, ease: 'power4.inOut', onComplete() { html.classList.remove('wiping'); gsap.set(wipe, { clearProps: 'transform' }); } });
+        gsap.delayedCall(0.45, res);
+      });
     } else if (html.classList.contains('loading') && loader) {
       const n = document.getElementById('ld-n'), o = { v: 0 };
       gsap.to(o, { v: 100, duration: reduce ? 0.2 : 1.4, ease: 'power2.inOut', onUpdate: () => (n.textContent = String(Math.round(o.v)).padStart(3, '0')),

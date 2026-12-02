@@ -1,4 +1,3 @@
-import './site.css';
 import { initShell, glow } from './shell.js';
 import { loadSettings, fillContact } from './content.js';
 

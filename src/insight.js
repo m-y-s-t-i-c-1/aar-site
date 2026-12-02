@@ -1,4 +1,3 @@
-import './site.css';
 import { initShell, esc } from './shell.js';
 import { sanity, fmtDate } from './data.js';
 import { renderBlocks } from './ptext.js';
