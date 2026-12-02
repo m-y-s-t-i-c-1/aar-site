@@ -11,11 +11,40 @@ const BASE = process.env.BASE_PATH || (process.env.SITE_URL ? '/' : '/aar-site/'
 const pages = readdirSync('.').filter(f => f.endsWith('.html'));
 const pageUrl = f => SITE_URL + BASE + (f === 'index.html' ? '' : f);
 
+// Bucati comune de HTML (nav, footer, boot), injectate la build in fiecare pagina.
+// In fisierele .html scrii doar <!--BOOT-->, <!--NAV--> si <!--FOOT-->.
+const LINKS = [
+  ['01', 'About', './#about', null],
+  ['02', 'Experience', 'experience.html', 'experience.html'],
+  ['03', 'Projects', 'projects.html', 'projects.html'],
+  ['04', 'Insights', 'insights.html', 'insights.html'],
+  ['05', 'Contact', 'contact.html', 'contact.html'],
+];
+
+const BOOT = `<style>html{background:#0d0c0b}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var s=sessionStorage;if(s.getItem('aar-wipe')){d.classList.add('wiping')}else if(d.hasAttribute('data-home')&&!s.getItem('aar-seen')){d.classList.add('loading');s.setItem('aar-seen','1')}}catch(e){}setTimeout(function(){d.classList.remove('loading','wiping')},6000)})()</script>`;
+
+const navHtml = file => {
+  const cur = file === 'insight.html' ? 'insights.html' : file;
+  const links = LINKS.map(([n, label, href, page]) => `<a href="${href}"${page === cur ? ' aria-current="page"' : ''}><i>${n}</i>${label}</a>`).join('');
+  const big = LINKS.map(([n, label, href]) => `<a href="${href}"><i>${n}</i>${label}</a>`).join('');
+  return `<div class="wipe" aria-hidden="true"></div><div class="rail" aria-hidden="true"><i></i></div>
+<header class="bar"><nav class="nav" aria-label="Primary">${links}</nav><a class="logo" href="./" aria-label="Ali Abbas Rizvi, home"><b></b>A.A.R.</a><button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span></span><span></span><span class="sr">Menu</span></button></header>
+<div class="menu" id="menu"><nav aria-label="Menu">${big}</nav><p class="mono">Boston, MA</p></div>`;
+};
+
+const FOOT = `<footer class="foot"><div class="foot-row"><a class="foot-logo" href="./">A.A.R.<i>.</i></a><span>Boston, MA — <b data-clock>--:--</b></span><a href="#top" data-top>Back to top <span aria-hidden="true">↑</span></a><span>© <span data-year>2026</span></span></div><p class="foot-name" aria-hidden="true">Ali Abbas Rizvi</p></footer>`;
+
 const seo = () => ({
   name: 'seo',
   transformIndexHtml(html, ctx) {
     const file = ctx.filename ? ctx.filename.split(/[\\/]/).pop() : 'index.html';
-    return html.replaceAll('__SITE_URL__', SITE_URL).replaceAll('__CANONICAL__', pageUrl(file));
+    return html
+      .replace('<!--BOOT-->', BOOT).replace('<!--NAV-->', navHtml(file)).replace('<!--FOOT-->', FOOT)
+      .replaceAll('__SITE_URL__', SITE_URL).replaceAll('__CANONICAL__', pageUrl(file));
   },
   generateBundle() {
     const today = new Date().toISOString().slice(0, 10);

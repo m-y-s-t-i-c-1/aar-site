@@ -1,5 +1,5 @@
 // Liquid reveal pe WebGL: metaballs din ultimele N puncte ale cursorului.
-// A = portret, B = echitatie. Pozele: public/img/portrait.jpg si equestrian.jpg.
+// A = portret, B = echitatie. Canvasul acopera tot hero-ul. Pozele: public/img/portrait.jpg si equestrian.jpg.
 const N = 24;
 const VS = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
 const FS = `
@@ -36,8 +36,6 @@ export function initLiquid(frame, cv, { base, reduce, coarse }) {
     const gr = g.createLinearGradient(0, 0, W, H);
     gr.addColorStop(0, c1); gr.addColorStop(1, c2);
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(239,232,220,.55)'; g.textAlign = 'center';
-    g.font = `${13 * Math.max(1, W / 460)}px "JetBrains Mono",monospace`; g.fillText(label, W / 2, H / 2);
   }
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, coarse ? 1.5 : 2);
@@ -53,7 +51,7 @@ export function initLiquid(frame, cv, { base, reduce, coarse }) {
   const pts = new Float32Array(N * 3), out = new Float32Array(N * 3);
   const push = (x, y, r) => { pts[head * 3] = x; pts[head * 3 + 1] = y; pts[head * 3 + 2] = r; head = (head + 1) % N; };
 
-  if (!gl) { size(); return { draw() { if (dirty) { paint(cv, im.a, 'portrait.jpg', '#4a443d', '#201c19'); dirty = false; } }, size }; }
+  if (!gl) { size(); return { draw() { if (dirty) { paint(cv, im.a, 'portrait.jpg', '#3a3632', '#14110f'); dirty = false; } }, size }; }
 
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
   const pr = gl.createProgram();
@@ -81,8 +79,8 @@ export function initLiquid(frame, cv, { base, reduce, coarse }) {
 
   function draw(now) {
     if (dirty) {
-      paint(la, im.a, 'portrait.jpg (professional)', '#4a443d', '#201c19');
-      paint(lb, im.b, 'equestrian.jpg', '#b3162a', '#3a0d14');
+      paint(la, im.a, 'portrait.jpg', '#3a3632', '#14110f');
+      paint(lb, im.b, 'equestrian.jpg', '#c4202e', '#2a0b10');
       up(0, la); up(1, lb); dirty = false;
     }
     const idle = reduce || now - last > 2500; // fara input, doua bloburi se plimba singure si fuzioneaza (pe telefon nu exista hover)
@@ -92,8 +90,8 @@ export function initLiquid(frame, cv, { base, reduce, coarse }) {
     pt.x += (pt.tx - pt.x) * 0.14; pt.y += (pt.ty - pt.y) * 0.14;
     const sp = Math.hypot(pt.x - px, pt.y - py) / W;
     for (let i = 0; i < N; i++) pts[i * 3 + 2] *= 0.92;
-    push(pt.x, pt.y, W * (0.15 + Math.min(sp * 3, 0.08) + (idle ? 0.03 * Math.sin(t * 2.5) : 0)));
-    if (idle) push(W / 2 + Math.cos(t * 0.5 + 2) * W * 0.32, H / 2 + Math.sin(t * 0.8 + 1) * H * 0.28, W * (0.13 + 0.03 * Math.sin(t * 3 + 1)));
+    push(pt.x, pt.y, W * (0.1 + Math.min(sp * 3, 0.06) + (idle ? 0.03 * Math.sin(t * 2.5) : 0)));
+    if (idle) push(W / 2 + Math.cos(t * 0.5 + 2) * W * 0.32, H / 2 + Math.sin(t * 0.8 + 1) * H * 0.28, W * (0.09 + 0.025 * Math.sin(t * 3 + 1)));
     for (let i = 0; i < N * 3; i++) out[i] = pts[i] / W;
     gl.uniform3fv(uP, out); gl.uniform1f(uAsp, H / W);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
