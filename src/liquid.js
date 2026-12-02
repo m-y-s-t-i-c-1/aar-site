@@ -1,5 +1,6 @@
-
-const N = 20;
+// Liquid reveal pe WebGL: metaballs din ultimele N puncte ale cursorului.
+// A = portret, B = echitatie. Pozele: public/img/portrait.jpg si equestrian.jpg.
+const N = 24;
 const VS = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
 const FS = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -15,9 +16,8 @@ void main(){
   float ring=smoothstep(.12,.4,f)*(1.-e);
   vec2 o=normalize(g+vec2(1e-3))*.03*ring;
   vec3 c=mix(texture2D(A,v).rgb,texture2D(B,v+o).rgb,e);
-  c+=vec3(.7,.09,.16)*smoothstep(.3,.42,f)*(1.-smoothstep(.42,.55,f));
-  gl_FragColor=vec4(c,1.);
-}`;
+  c+=vec3(.7,.09,.16)*smoothstep(.3,.42,f)*(1.-smoothstep(.42,.55,f))*.7;
+  gl_FragColor=vec4(c,1.);}`;
 
 export function initLiquid(frame, cv, { base, reduce, coarse }) {
   const gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
@@ -51,11 +51,9 @@ export function initLiquid(frame, cv, { base, reduce, coarse }) {
   const pt = { x: 0, y: 0, tx: 0, ty: 0 };
   let last = -1e5, head = 0;
   const pts = new Float32Array(N * 3), out = new Float32Array(N * 3);
+  const push = (x, y, r) => { pts[head * 3] = x; pts[head * 3 + 1] = y; pts[head * 3 + 2] = r; head = (head + 1) % N; };
 
-  if (!gl) {
-    size();
-    return { draw() { if (dirty) { paint(cv, im.a, 'portrait.jpg', '#4a443d', '#201c19'); dirty = false; } }, size };
-  }
+  if (!gl) { size(); return { draw() { if (dirty) { paint(cv, im.a, 'portrait.jpg', '#4a443d', '#201c19'); dirty = false; } }, size }; }
 
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
   const pr = gl.createProgram();
@@ -87,16 +85,15 @@ export function initLiquid(frame, cv, { base, reduce, coarse }) {
       paint(lb, im.b, 'equestrian.jpg', '#b3162a', '#3a0d14');
       up(0, la); up(1, lb); dirty = false;
     }
-    if (reduce || now - last > 2500) {
-      const t = now / 1000;
-      pt.tx = W / 2 + Math.cos(t * 0.7) * W * 0.28; pt.ty = H / 2 + Math.sin(t * 0.9) * H * 0.24;
-    }
+    const idle = reduce || now - last > 2500; // fara input, doua bloburi se plimba singure si fuzioneaza (pe telefon nu exista hover)
+    const t = now / 1000;
+    if (idle) { pt.tx = W / 2 + Math.cos(t * 0.7) * W * 0.3; pt.ty = H / 2 + Math.sin(t * 0.9) * H * 0.26; }
     const px = pt.x, py = pt.y;
     pt.x += (pt.tx - pt.x) * 0.14; pt.y += (pt.ty - pt.y) * 0.14;
     const sp = Math.hypot(pt.x - px, pt.y - py) / W;
-    for (let i = 0; i < N; i++) pts[i * 3 + 2] *= 0.9;
-    pts[head * 3] = pt.x; pts[head * 3 + 1] = pt.y; pts[head * 3 + 2] = W * (0.17 + Math.min(sp * 3, 0.08));
-    head = (head + 1) % N;
+    for (let i = 0; i < N; i++) pts[i * 3 + 2] *= 0.92;
+    push(pt.x, pt.y, W * (0.15 + Math.min(sp * 3, 0.08) + (idle ? 0.03 * Math.sin(t * 2.5) : 0)));
+    if (idle) push(W / 2 + Math.cos(t * 0.5 + 2) * W * 0.32, H / 2 + Math.sin(t * 0.8 + 1) * H * 0.28, W * (0.13 + 0.03 * Math.sin(t * 3 + 1)));
     for (let i = 0; i < N * 3; i++) out[i] = pts[i] / W;
     gl.uniform3fv(uP, out); gl.uniform1f(uAsp, H / W);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

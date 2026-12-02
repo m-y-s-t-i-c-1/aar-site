@@ -11,11 +11,13 @@ const BASE = import.meta.env.BASE_URL;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches;
 
+/* ceas Boston */
 const clockEl = document.getElementById('clock');
 const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'America/New_York' });
 const tick = () => (clockEl.textContent = fmt.format(new Date()));
 tick(); setInterval(tick, 30000);
 
+/* scroll lin */
 if (!reduce) {
   const lenis = new Lenis();
   lenis.on('scroll', ScrollTrigger.update);
@@ -23,11 +25,14 @@ if (!reduce) {
   gsap.ticker.lagSmoothing(0);
 }
 
+/* intrare: numele urca linie cu linie */
 if (!reduce) gsap.from('.ln i', { yPercent: 105, duration: 1.3, stagger: 0.14, ease: 'power4.out', delay: 0.15 });
 
+/* 1) liquid reveal (WebGL, vezi liquid.js) */
 const liquid = initLiquid(document.getElementById('frame'), document.getElementById('reveal'), { base: BASE, reduce, coarse });
 addEventListener('resize', liquid.size);
 
+/* obiect 3D, usor pe telefon */
 const hero = document.getElementById('hero');
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('knot'), alpha: true, antialias: !coarse });
 renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 2));
@@ -47,8 +52,8 @@ function sizeKnot() {
   const w = hero.clientWidth, h = hero.clientHeight;
   renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
   const wide = w / h > 1;
-  knot.position.set(wide ? 1.3 : 0, wide ? -0.1 : 1.3, 0);
-  knot.scale.setScalar(wide ? 0.75 : 0.7);
+  knot.position.set(wide ? 1.3 : 0.55, wide ? -0.1 : 1.65, 0);
+  knot.scale.setScalar(wide ? 0.75 : 0.4);
 }
 sizeKnot(); addEventListener('resize', sizeKnot);
 const m = { x: 0, y: 0 };
@@ -70,6 +75,8 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 
+/* 2) scroll cinematic + 3) clip-path reveal */
+const small = matchMedia('(max-width: 760px)').matches;
 if (!reduce) {
   const st = document.querySelector('.statement');
   st.innerHTML = st.textContent.split(' ').map(w => `<span class="w">${w}</span>`).join(' ');
@@ -82,6 +89,6 @@ if (!reduce) {
 
   gsap.timeline({ scrollTrigger: { trigger: '#off', start: 'top top', end: '+=130%', pin: true, scrub: 1, anticipatePin: 1 } })
     .fromTo('.off-bg', { clipPath: 'circle(0% at 50% 60%)' }, { clipPath: 'circle(150% at 50% 60%)', ease: 'power2.inOut', duration: 1 })
-    .fromTo('.off-h', { xPercent: 25 }, { xPercent: -18, ease: 'none', duration: 1.6 }, 0);
+    .fromTo('.off-h', { xPercent: small ? 12 : 25 }, { xPercent: small ? 0 : -18, ease: 'none', duration: 1.6 }, 0);
 }
 document.fonts.ready.then(() => ScrollTrigger.refresh());
