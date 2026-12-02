@@ -42,3 +42,28 @@ main{padding:clamp(110px,18vh,200px) var(--pad) clamp(80px,14vh,180px)}
 .pic{aspect-ratio:4/3;background:linear-gradient(135deg,var(--c1),var(--c2))}
 @media (max-width:760px){.proj{grid-template-columns:1fr}.proj:nth-child(even) .pic{order:0}}
 @media (prefers-reduced-motion:reduce){.proj{animation:none;opacity:1;transform:none}}
+/* insights */
+.ins{list-style:none;padding:0}
+.ins li{border-top:1px solid rgba(239,232,220,.18)}
+.ins a{display:grid;grid-template-columns:1fr 3fr 1fr;gap:var(--pad);align-items:start;padding:clamp(28px,4vw,56px) 0;transition:opacity .3s}
+.ins:hover a{opacity:.45}.ins a:hover{opacity:1}
+.ins time{font:12px/1.7 var(--mono);color:var(--dim)}
+.ins h2{font-weight:400;font-size:clamp(1.8rem,3.6vw,3.4rem);line-height:1.05;letter-spacing:-.02em;font-variation-settings:"opsz" 28}
+.ins p{margin-top:14px;font:13px/1.8 var(--mono);color:var(--dim);max-width:44em}
+.ins img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.ins-empty{font:13px/1.8 var(--mono);color:var(--dim)}
+@media (max-width:760px){.ins a{grid-template-columns:1fr;gap:12px}}
+/* single article */
+.art{max-width:44rem;margin:0 auto}
+.art .back{font:12px var(--mono);color:var(--dim)}
+.art h1{font-weight:400;font-size:clamp(2.4rem,6vw,5rem);line-height:1;letter-spacing:-.025em;margin:28px 0 18px;font-variation-settings:"opsz" 48}
+.art time{font:12px var(--mono);color:var(--dim)}
+.art .body{margin-top:clamp(36px,6vw,72px);font-size:1.25rem;line-height:1.7;font-variation-settings:"opsz" 18}
+.art .body>*+*{margin-top:1.2em}
+.art .body h2,.art .body h3,.art .body h4{font-weight:400;line-height:1.15;margin-top:2em;font-variation-settings:"opsz" 28}
+.art .body h2{font-size:2rem}.art .body h3{font-size:1.5rem}
+.art .body a{color:var(--crimson);text-decoration:underline;text-underline-offset:4px}
+.art .body blockquote{border-left:2px solid var(--crimson);padding-left:1.2em;font-style:italic;color:var(--dim)}
+.art .body ul,.art .body ol{padding-left:1.4em}
+.art .body code{font:.85em var(--mono);background:rgba(239,232,220,.08);padding:.1em .35em}
+.art .body img{width:100%;height:auto;display:block}
