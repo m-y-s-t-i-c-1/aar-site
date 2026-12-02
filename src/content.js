@@ -37,6 +37,11 @@ export const JOBS = [
     'Tracked KPIs and prepared progress reports to improve management visibility and decision-making'] },
 ];
 
+/* ultima valoare de la Sanity: pagina porneste direct cu ea si se re-randeaza doar daca s-a schimbat ceva */
+export const cached = k => { try { return JSON.parse(localStorage.getItem('aar:' + k)); } catch { return null; } };
+export const remember = (k, v) => { try { localStorage.setItem('aar:' + k, JSON.stringify(v)); } catch {} return v; };
+const changed = (k, v) => JSON.stringify(v) !== JSON.stringify(cached(k));
+
 const key = t => String(t || '').trim().toLowerCase();
 const mfmt = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const month = d => (d ? mfmt.format(new Date(d)) : '');
@@ -45,17 +50,19 @@ export async function loadProjects() {
   const r = await sanity(`*[_type == "project"] | order(order asc){title, role, result, summary, tools, color1, color2, "img": image.asset->url, "alt": image.alt}`);
   if (!r?.length) return null;
   const fb = Object.fromEntries(PROJECTS.map(p => [key(p.title), p]));
-  return r.map(p => {
+  const out = r.map(p => {
     const d = fb[key(p.title)] || {};
     return { ...d, ...Object.fromEntries(Object.entries(p).filter(([, v]) => v != null && v !== '' && !(Array.isArray(v) && !v.length))), cat: d.cat || 'growth', img: p.img || d.img };
   });
+  return changed('projects', out) ? remember('projects', out) : null;
 }
 
 export async function loadJobs() {
   const r = await sanity(`*[_type == "experience"] | order(start desc){role, company, location, start, end, bullets}`);
   if (!r?.length) return null;
   const fb = Object.fromEntries(JOBS.map(j => [key(j.company), j]));
-  return r.map(j => ({ ...j, when: `${month(j.start)} – ${j.end ? month(j.end) : 'Present'}`, metric: fb[key(j.company)]?.metric }));
+  const out = r.map(j => ({ ...j, when: `${month(j.start)} – ${j.end ? month(j.end) : 'Present'}`, metric: fb[key(j.company)]?.metric }));
+  return changed('jobs', out) ? remember('jobs', out) : null;
 }
 
 export const loadSettings = async () => (await sanity(`*[_type == "siteSettings"][0]{name, statement, email, linkedin, github, x}`)) || {};

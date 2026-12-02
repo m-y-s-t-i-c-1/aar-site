@@ -111,7 +111,7 @@ function links(wipe) {
     if (reduce) return;
     e.preventDefault(); setMenu(false);
     try { sessionStorage.setItem('aar-wipe', '1'); } catch {}
-    gsap.fromTo(wipe, { yPercent: 100 }, { yPercent: 0, duration: 0.55, ease: 'power4.inOut', onComplete: () => (location.href = a.href) });
+    gsap.fromTo(wipe, { yPercent: 100 }, { yPercent: 0, duration: 0.35, ease: 'power3.inOut', onComplete: () => (location.href = a.href) });
   });
   // incarca pagina urmatoare din timp, cand cursorul trece peste link (sau degetul atinge)
   const warm = new Set();
@@ -134,10 +134,10 @@ function links(wipe) {
 
 /* intrare: panou rosu care urca (intre pagini) sau loader cu numarator (prima vizita pe home) */
 // panoul ramane peste pagina pana sunt gata fonturile (max 1.5s), ca sa nu se vada schimbarea de font
-const fontsReady = () => Promise.race([
-  document.fonts?.load ? Promise.all(['400 1em "Bodoni Moda"', 'italic 400 1em "Bodoni Moda"', '400 1em "JetBrains Mono"'].map(f => document.fonts.load(f))).catch(() => {}) : Promise.resolve(),
-  new Promise(r => setTimeout(r, 1500)),
-]);
+const FACES = ['400 1em "Bodoni Moda"', 'italic 400 1em "Bodoni Moda"', '400 1em "JetBrains Mono"'];
+const fontsReady = () => (!document.fonts?.load || FACES.every(f => document.fonts.check(f)))
+  ? Promise.resolve()
+  : Promise.race([Promise.all(FACES.map(f => document.fonts.load(f))).catch(() => {}), new Promise(r => setTimeout(r, 600))]);
 
 function intro(wipe) {
   return new Promise(res => {
@@ -146,8 +146,8 @@ function intro(wipe) {
       try { sessionStorage.removeItem('aar-wipe'); } catch {}
       gsap.set(wipe, { yPercent: 0 });
       fontsReady().then(() => {
-        gsap.to(wipe, { yPercent: -100, duration: 0.8, ease: 'power4.inOut', onComplete() { html.classList.remove('wiping'); gsap.set(wipe, { clearProps: 'transform' }); } });
-        gsap.delayedCall(0.45, res);
+        gsap.to(wipe, { yPercent: -100, duration: 0.55, ease: 'power3.inOut', onComplete() { html.classList.remove('wiping'); gsap.set(wipe, { clearProps: 'transform' }); } });
+        gsap.delayedCall(0.2, res);
       });
     } else if (html.classList.contains('loading') && loader) {
       const n = document.getElementById('ld-n'), o = { v: 0 };
