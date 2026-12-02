@@ -1,18 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-home>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ali Abbas Rizvi</title>
 <meta name="description" content="Ali Abbas Rizvi, AI MBA candidate at Northeastern University, Boston.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=JetBrains+Mono&family=Caveat:wght@500&display=swap" rel="stylesheet">
 <link rel="canonical" href="__CANONICAL__">
+<meta name="theme-color" content="#0d0c0b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="author" content="Ali Abbas Rizvi">
-<meta name="theme-color" content="#141210">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ali Abbas Rizvi">
 <meta property="og:title" content="Ali Abbas Rizvi">
@@ -35,43 +31,67 @@
   "homeLocation": { "@type": "Place", "name": "Boston, Massachusetts" }
 }
 </script>
+<!--BOOT-->
 <script type="module" src="/src/main.js"></script>
 </head>
-<body>
-<header class="bar"><a href="#top">A.A.R.</a><nav><a href="#about">About</a><a href="experience.html">Experience</a><a href="projects.html">Projects</a><a href="insights.html">Insights</a><a href="contact.html">Contact</a></nav></header>
+<body class="home">
+<!--NAV-->
+<div class="loader" aria-hidden="true"><p class="mono">A.A.R. — Ali Abbas Rizvi</p><p class="ld-n"><span id="ld-n">000</span></p></div>
 <main id="top">
   <section class="hero" id="hero">
-    <canvas id="knot" aria-hidden="true"></canvas>
-    <h1 class="name"><span class="ln"><i>Ali</i></span><span class="ln"><i>Abbas</i></span><span class="ln"><i>Rizvi</i></span></h1>
-    <figure class="frame" id="frame">
-      <canvas id="reveal" role="img" aria-label="Portrait that reveals an equestrian photo under the cursor"></canvas>
-      <figcaption>Fig. 1 <em>move across it</em></figcaption>
-    </figure>
-    <p class="meta"><span>Boston, <b id="clock">--:--</b> · MBA (AI), Northeastern</span><span>Scroll</span></p>
-  </section>
-  <section class="chapter" id="about">
-    <p class="note">longer version on the About page</p>
-    <p class="statement">Ali Abbas Rizvi is studying for an MBA in Artificial Intelligence at Northeastern University in Boston. Before that, a Bachelor of Arts in Business at Brandeis University.</p>
-    <dl class="facts">
-      <div><dt>Now</dt><dd>MBA, Artificial Intelligence<br>Northeastern University</dd></div>
-      <div><dt>Before</dt><dd>BA, Business<br>Brandeis University</dd></div>
-      <div><dt>Based</dt><dd>Boston, Massachusetts</dd></div>
-    </dl>
-  </section>
-  <section class="work" id="work">
-    <h2 class="work-h">Selected work</h2>
-    <ul class="rows">
-      <li class="row"><div class="info"><h3>Gift Card Guard</h3><p>Growth and Marketing Intern, 2026<br>Platform growth from 150 to 2,000+ users</p></div><div class="shot" style="--c1:#7a1220;--c2:#1b0c0e"></div></li>
-      <li class="row"><div class="info"><h3>Elite Home Fitness</h3><p>B2B Marketing and Communication Intern, 2025<br>80+ qualified partnership leads across Greater Boston</p></div><div class="shot" style="--c1:#3a3530;--c2:#141210"></div></li>
-      <li class="row"><div class="info"><h3>Zeushood</h3><p>Digital product launch and growth<br>Scaled to 4,100+ users</p></div><div class="shot" style="--c1:#b3162a;--c2:#2a0e13"></div></li>
-    </ul>
-  </section>
-  <section class="off" id="off">
-    <div class="off-bg">
-      <h2 class="off-h">Off the clock</h2>
-      <p class="off-p">IHSA Regionals Champion with the Brandeis Equestrian Team.</p>
+    <canvas id="reveal" role="img" aria-label="Professional portrait that liquid-reveals an equestrian photo under the cursor"></canvas>
+    <h1 class="name"><span class="m"><span class="a">Ali</span></span><span class="sr"> Abbas </span><span class="m"><span class="r">Rizvi</span></span></h1>
+    <div class="hero-meta">
+      <p class="mono hm-l">English / Western<span class="track-l"><i></i></span></p>
+      <p class="hm-c"><span>Boston</span><b data-clock>--:--</b></p>
+      <a class="hm-r mono" href="#about" data-top-skip>Scroll <span class="ring" aria-hidden="true">→</span></a>
     </div>
   </section>
+
+  <section class="about" id="about">
+    <p class="eyebrow" data-reveal><i>01</i> — Statement</p>
+    <p class="statement" id="statement">Ali Abbas Rizvi is studying for an MBA in Artificial Intelligence at Northeastern University in Boston. Before that, a Bachelor of Arts in Business at Brandeis University.</p>
+    <dl class="facts">
+      <div data-reveal><dt>Now</dt><dd>MBA, Artificial Intelligence —<br>Northeastern University</dd></div>
+      <div data-reveal style="--i:1"><dt>Before</dt><dd>BA, Business —<br>Brandeis University</dd></div>
+      <div data-reveal style="--i:2"><dt>Based</dt><dd>Boston,<br>Massachusetts</dd></div>
+    </dl>
+  </section>
+
+  <section class="work" id="work" aria-label="Selected work">
+    <div class="work-top">
+      <p class="eyebrow"><i>03</i> — Selected work</p>
+      <a class="lnk" href="projects.html">All projects <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="hscroll" id="hscroll"><div class="track" id="track"></div></div>
+    <div class="work-ctrl">
+      <button class="pn" id="prev" type="button">Prev</button>
+      <span class="pbar"><i id="pbar"></i></span>
+      <span class="count"><b id="cur">01</b> / <span id="tot">04</span></span>
+      <button class="pn" id="next" type="button">Next</button>
+      <span class="drag mono" aria-hidden="true">Drag <span class="ring">⇄</span></span>
+    </div>
+  </section>
+
+  <section class="equ" id="equestrian">
+    <p class="eyebrow" data-reveal><i>06</i> — Equestrian</p>
+    <div class="equ-grid">
+      <div class="equ-copy">
+        <h2 class="equ-h" data-reveal>Two <em>disciplines.</em><br>One goal.</h2>
+        <p class="equ-p" data-reveal>IHSA Regionals Champion with the Brandeis Equestrian Team.</p>
+      </div>
+      <figure class="equ-fr" style="--c1:#4a2a1e;--c2:#150d0b"><div class="equ-img" data-img="img/english.jpg"></div><figcaption class="mono">English</figcaption></figure>
+      <figure class="equ-fr alt" style="--c1:#b3162a;--c2:#2a0e13"><div class="equ-img" data-img="img/western.jpg"></div><figcaption class="mono">Western</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="cta">
+    <p class="eyebrow"><i>05</i> — Contact</p>
+    <h2 class="cta-h">Let’s <em>talk</em></h2>
+    <a class="cta-mail mag" id="cta-mail" href="contact.html"><span class="cta-t">Get in touch</span><span class="ring" aria-hidden="true">↗</span></a>
+    <ul class="cta-links" id="cta-links"><li><a href="https://www.linkedin.com/in/aliiirizvi" target="_blank" rel="noopener">LinkedIn</a></li></ul>
+  </section>
 </main>
+<!--FOOT-->
 </body>
 </html>

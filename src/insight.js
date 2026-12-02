@@ -1,18 +1,22 @@
-import './page.css';
-import { sanity, esc, fmtDate } from './data.js';
+import './site.css';
+import { initShell, esc } from './shell.js';
+import { sanity, fmtDate } from './data.js';
 import { renderBlocks } from './ptext.js';
 
+initShell();
 const el = document.getElementById('art');
 const slug = new URLSearchParams(location.search).get('slug');
-const a = slug && await sanity(`*[_type == "article" && slug.current == $slug][0]{title, publishedAt, excerpt, "cover": cover.asset->url, "alt": cover.alt, body[]{..., _type == "image" => {"_type": "image", "url": asset->url, alt}}}`, { slug });
+const a = slug && await sanity(`*[_type == "article" && slug.current == $slug][0]{title, publishedAt, excerpt, category, "chars": length(pt::text(body)), "cover": cover.asset->url, "alt": cover.alt, body[]{..., _type == "image" => {"_type": "image", "url": asset->url, alt}}}`, { slug });
 
 if (!a) {
-  el.innerHTML = `<a class="back" href="insights.html">← Insights</a><h1>Not found</h1><p class="ins-empty">This article does not exist or is not published yet.</p>`;
+  el.innerHTML = `<a class="back mono" href="insights.html">← Insights</a><h1>Not found</h1><p class="ins-empty">This article does not exist or is not published yet.</p>`;
 } else {
   document.title = `${a.title} · Ali Abbas Rizvi`;
   if (a.excerpt) document.querySelector('meta[name="description"]')?.setAttribute('content', a.excerpt);
-  el.innerHTML = `<a class="back" href="insights.html">← Insights</a>
+  const mins = a.chars ? Math.max(1, Math.round(a.chars / 5 / 200)) : 0;
+  el.innerHTML = `<a class="back mono" href="insights.html">← Insights</a>
+    ${a.category ? `<p class="eyebrow">${esc(a.category)}</p>` : ''}
     <h1>${esc(a.title)}</h1>
-    <time datetime="${esc(a.publishedAt || '')}">${esc(fmtDate(a.publishedAt))}</time>
+    <p class="art-m mono"><time datetime="${esc(a.publishedAt || '')}">${esc(fmtDate(a.publishedAt))}</time>${mins ? ` · ${mins} min read` : ''}</p>
     <div class="body">${renderBlocks(a.body)}</div>`;
 }
