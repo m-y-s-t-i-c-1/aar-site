@@ -67,3 +67,13 @@ main{padding:clamp(110px,18vh,200px) var(--pad) clamp(80px,14vh,180px)}
 .art .body ul,.art .body ol{padding-left:1.4em}
 .art .body code{font:.85em var(--mono);background:rgba(239,232,220,.08);padding:.1em .35em}
 .art .body img{width:100%;height:auto;display:block}
+/* contact */
+.contact{display:grid;grid-template-columns:1fr 3fr;gap:var(--pad)}
+.lede{font-size:clamp(1.4rem,2.6vw,2.4rem);line-height:1.2;letter-spacing:-.01em;max-width:18em;font-variation-settings:"opsz" 28}
+.links{list-style:none;padding:0;grid-column:2;margin-top:clamp(24px,5vw,64px)}
+.links li{border-top:1px solid rgba(239,232,220,.18)}
+.links a{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:clamp(22px,3vw,40px) 0;transition:opacity .3s,padding .3s}
+.links:hover a{opacity:.45}.links a:hover{opacity:1;padding-left:12px}
+.links span{font:12px var(--mono);color:var(--dim)}
+.links b{font-weight:400;font-size:clamp(1.6rem,4vw,3.6rem);letter-spacing:-.02em;word-break:break-word;font-variation-settings:"opsz" 28}
+@media (max-width:760px){.contact{grid-template-columns:1fr}.links{grid-column:1}}
