@@ -43,7 +43,7 @@ const navHtml = file => {
 <div class="menu" id="menu"><nav aria-label="Menu">${big}</nav><p class="mono">Boston, MA</p></div>`;
 };
 
-const FOOT = `<footer class="foot"><div class="foot-row"><a class="foot-logo" href="./">A.A.R.<i>.</i></a><span>Boston, MA — <b data-clock>--:--</b></span><a href="#top" data-top>Back to top <span aria-hidden="true">↑</span></a><span>© <span data-year>2026</span></span></div><p class="foot-name" aria-hidden="true">Ali Abbas Rizvi</p></footer>`;
+const FOOT = `<footer class="foot"><div class="foot-row"><a class="foot-logo" href="./">A.A.R.<i>.</i></a><span>Boston, MA — <b data-clock>--:--</b></span><a href="#top" data-top>Back to top <span aria-hidden="true">↑</span></a><span>© <span data-year>2026</span></span></div></footer>`;
 
 const seo = () => ({
   name: 'seo',
