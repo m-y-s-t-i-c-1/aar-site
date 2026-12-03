@@ -27,11 +27,11 @@ export function initLiquid(frame, cv, { base, reduce, coarse }) {
   const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
   Promise.all([load(base + 'img/portrait.jpg'), load(base + 'img/equestrian.jpg')]).then(([a, b]) => { im.a = a; im.b = b; dirty = true; });
 
-  function paint(c, img, label, c1, c2) {
+  function paint(c, img, label, c1, c2, fy = .5) {
     const g = c.getContext('2d');
     if (img) {
       const s = Math.max(W / img.width, H / img.height), w = img.width * s, h = img.height * s;
-      g.drawImage(img, (W - w) / 2, (H - h) / 2, w, h); return;
+      g.drawImage(img, (W - w) / 2, (H - h) * fy, w, h); return;
     }
     const gr = g.createLinearGradient(0, 0, W, H);
     gr.addColorStop(0, c1); gr.addColorStop(1, c2);
@@ -51,7 +51,7 @@ export function initLiquid(frame, cv, { base, reduce, coarse }) {
   const pts = new Float32Array(N * 3), out = new Float32Array(N * 3);
   const push = (x, y, r) => { pts[head * 3] = x; pts[head * 3 + 1] = y; pts[head * 3 + 2] = r; head = (head + 1) % N; };
 
-  if (!gl) { size(); return { draw() { if (dirty) { paint(cv, im.a, 'portrait.jpg', '#3a3632', '#14110f'); dirty = false; } }, size }; }
+  if (!gl) { size(); return { draw() { if (dirty) { paint(cv, im.a, 'portrait.jpg', '#3a3632', '#14110f', .08); dirty = false; } }, size }; }
 
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
   const pr = gl.createProgram();
@@ -79,8 +79,8 @@ export function initLiquid(frame, cv, { base, reduce, coarse }) {
 
   function draw(now) {
     if (dirty) {
-      paint(la, im.a, 'portrait.jpg', '#3a3632', '#14110f');
-      paint(lb, im.b, 'equestrian.jpg', '#c4202e', '#2a0b10');
+      paint(la, im.a, 'portrait.jpg', '#3a3632', '#14110f', .08);
+      paint(lb, im.b, 'equestrian.jpg', '#c4202e', '#2a0b10', .2);
       up(0, la); up(1, lb); dirty = false;
     }
     const idle = reduce || now - last > 2500; // fara input, doua bloburi se plimba singure si fuzioneaza (pe telefon nu exista hover)

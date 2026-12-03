@@ -39,11 +39,11 @@ const navHtml = file => {
   const links = LINKS.map(([n, label, href, page]) => `<a href="${href}"${page === cur ? ' aria-current="page"' : ''}><i>${n}</i>${label}</a>`).join('');
   const big = LINKS.map(([n, label, href]) => `<a href="${href}"><i>${n}</i>${label}</a>`).join('');
   return `<div class="rail" aria-hidden="true"><i></i></div>
-<header class="bar"><nav class="nav" aria-label="Primary">${links}</nav><a class="logo" href="./" aria-label="Ali Abbas Rizvi, home"><b></b>A.A.R.</a><button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span></span><span></span><span class="sr">Menu</span></button></header>
+<header class="bar"><nav class="nav" aria-label="Primary">${links}</nav><a class="logo" href="./" aria-label="Ali Rizvi, home"><b></b>A.R.</a><button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span></span><span></span><span class="sr">Menu</span></button></header>
 <div class="menu" id="menu"><nav aria-label="Menu">${big}</nav><p class="mono">Boston, MA</p></div>`;
 };
 
-const FOOT = `<footer class="foot"><div class="foot-row"><a class="foot-logo" href="./">A.A.R.<i>.</i></a><span>Boston, MA — <b data-clock>--:--</b></span><a href="#top" data-top>Back to top <span aria-hidden="true">↑</span></a><span>© <span data-year>2026</span></span></div></footer>`;
+const FOOT = `<footer class="foot"><div class="foot-row"><a class="foot-logo" href="./">A.R.<i>.</i></a><span>Boston, MA — <b data-clock>--:--</b></span><a href="#top" data-top>Back to top <span aria-hidden="true">↑</span></a><span>© <span data-year>2026</span></span></div></footer>`;
 
 const seo = () => ({
   name: 'seo',
