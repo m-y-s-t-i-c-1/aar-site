@@ -10,7 +10,7 @@ export const PROJECTS = [
     role: 'Growth and Marketing Intern, 2026',
     result: 'Platform growth from 150 to 2,000+ users',
     summary: 'Market research, customer segmentation and onboarding analysis that supported platform growth from 150 to 2,000+ users.',
-    tools: ['Market research', 'User feedback analysis'], color1: '#7a1220', color2: '#1b0c0e', img: 'img/gift-card-guard.jpg',
+    tools: ['Market research', 'User feedback analysis'], color1: '#7a1220', color2: '#1b0c0e', img: 'img/gift-card-guard.svg',
     brief: 'Support platform growth by mapping the customer base, auditing the onboarding journey, and testing outreach messaging across channels.',
     approach: [
       'Conducted market research and customer segmentation to define priority cohorts for outreach and product focus',
@@ -28,7 +28,7 @@ export const PROJECTS = [
     role: 'B2B Marketing and Communication Intern, 2025',
     result: '80+ qualified partnership leads across Greater Boston',
     summary: 'Targeted outreach with Apollo.io and grassroots marketing across three metropolitan regions to validate demand and support expansion into New York and Connecticut.',
-    tools: ['Apollo.io', 'B2B outreach'], color1: '#3a2a26', color2: '#120f0e', img: 'img/elite-home-fitness.jpg',
+    tools: ['Apollo.io', 'B2B outreach'], color1: '#3a2a26', color2: '#120f0e', img: 'img/elite-home-fitness.svg',
     brief: 'Build a qualified B2B pipeline across Greater Boston and validate demand ahead of expansion into New York and Connecticut.',
     approach: [
       'Built targeted prospect lists in Apollo.io and ran outbound sequences to reach decision-makers',
@@ -46,7 +46,7 @@ export const PROJECTS = [
     role: 'Digital product launch and growth',
     result: 'Scaled to 4,100+ users',
     summary: 'Launched and scaled a consumer digital product by iterating on user feedback, engagement patterns, and feature adoption.',
-    tools: ['Luau', 'Google Analytics', 'User feedback analysis'], color1: '#b3162a', color2: '#2a0e13', img: 'img/zeushood.jpg',
+    tools: ['Luau', 'Google Analytics', 'User feedback analysis'], color1: '#b3162a', color2: '#2a0e13', img: 'img/zeushood.svg',
     brief: 'Launch a consumer digital product and iterate toward scale using live engagement data and user feedback.',
     approach: [
       'Built and launched the core product experience in Luau with a low-friction onboarding flow',
@@ -56,7 +56,6 @@ export const PROJECTS = [
     outcome: 'Product scaled to 4,100+ users. Feature-adoption data informed the roadmap for retention improvements.',
     metrics: [
       { value: '4,100+', label: 'Users scaled' },
-      { value: '1', label: 'Consumer product launched' },
     ],
   },
   {
@@ -64,16 +63,14 @@ export const PROJECTS = [
     role: 'Advisors & Consulting Services Job Simulation',
     result: 'Forage job simulation',
     summary: 'Analyzed retail promotion performance data and designed a sustainability-aligned optimization strategy to improve in-store promotional effectiveness.',
-    tools: ['Excel', 'Data analysis'], color1: '#5a1a14', color2: '#160c0a', img: 'img/mastercard.jpg',
+    tools: ['Excel', 'Data analysis'], color1: '#5a1a14', color2: '#160c0a', img: 'img/mastercard.svg',
     brief: 'Complete the Advisors & Consulting Services Job Simulation on Forage, focused on retail promotion performance and sustainability.',
     approach: [
       'Analyzed retail promotion performance data in Excel to identify efficiency patterns',
       'Designed a sustainability-aligned optimization strategy to improve in-store promotional effectiveness',
     ],
     outcome: 'Delivered a strategic recommendation that connected promotional efficiency with sustainability goals.',
-    metrics: [
-      { value: 'Forage', label: 'Simulation complete' },
-    ],
+    metrics: [],
   },
 ];
 export const CATS = { growth: 'Growth', product: 'Digital products', data: 'Data & analysis' };
@@ -138,7 +135,7 @@ export async function loadJobs() {
   return changed('jobs', out) ? remember('jobs', out) : null;
 }
 
-export const loadSettings = async () => (await sanity(`*[_type == "siteSettings"][0]{name, statement, email, linkedin, github, x}`)) || {};
+export const loadSettings = async () => (await sanity(`*[_type == "siteSettings"][0]{name, statement, email, linkedin, instagram, github, x}`)) || {};
 
 /* Contact: email (daca exista in Sanity) + linkuri sociale. */
 const safeUrl = u => (/^https?:\/\//i.test(u || '') ? u : null);
@@ -146,9 +143,9 @@ const safeMail = m => (/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(m || '') ? 
 export function fillContact(s) {
   const a = document.getElementById('cta-mail'), ul = document.getElementById('cta-links');
   const mail = safeMail(s.email);
-  if (a && mail) { a.href = `mailto:${mail}`; a.querySelector('.cta-t').textContent = mail; a.hidden = false; }
+  if (a && mail) { a.href = `mailto:${mail}`; a.removeAttribute('target'); a.removeAttribute('rel'); a.querySelector('.cta-t').textContent = mail; a.hidden = false; }
   if (ul) {
-    const rows = [['LinkedIn', safeUrl(s.linkedin) || 'https://www.linkedin.com/in/aliiirizvi'], ['GitHub', safeUrl(s.github)], ['X', safeUrl(s.x)]].filter(r => r[1]);
+    const rows = [['LinkedIn', safeUrl(s.linkedin) || 'https://www.linkedin.com/in/aliiirizvi'], ['Instagram', safeUrl(s.instagram) || 'https://www.instagram.com/alliiey'], ['GitHub', safeUrl(s.github)], ['X', safeUrl(s.x)]].filter(r => r[1]);
     ul.replaceChildren(...rows.map(([label, href]) => {
       const li = document.createElement('li'), l = document.createElement('a');
       l.href = href; l.target = '_blank'; l.rel = 'noopener'; l.textContent = label; li.append(l); return li;

@@ -40,7 +40,6 @@ export function reveal(root = document) {
   root.querySelectorAll('.card:not([data-cursor])').forEach(el => (el.dataset.cursor = 'View'));
   root.querySelectorAll('.icard:not([data-cursor])').forEach(el => (el.dataset.cursor = 'Read'));
   root.querySelectorAll('.ins-more a:not([data-cursor])').forEach(el => (el.dataset.cursor = 'Read'));
-  root.querySelectorAll('.equ-fr:not([data-cursor])').forEach(el => (el.dataset.cursor = 'Drag'));
   root.querySelectorAll('.case-next:not([data-cursor])').forEach(el => (el.dataset.cursor = 'Back'));
 
   const els = root.querySelectorAll('[data-reveal]:not(.in)');

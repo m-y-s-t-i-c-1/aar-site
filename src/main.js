@@ -28,7 +28,7 @@ const slugOf = p => p.slug || toSlug(p.title);
   const wm = document.createElement('span');
   wm.className = 'equ-watermark';
   wm.setAttribute('aria-hidden', 'true');
-  wm.textContent = '06';
+  wm.textContent = 'E/W';
   equ.insertBefore(wm, equ.firstChild);
   const grid = equ.querySelector('.equ-grid');
   if (grid) {
