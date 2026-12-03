@@ -154,6 +154,17 @@ if (!reduce) {
     scrollTrigger: { trigger: '#equestrian', start: 'top bottom', end: 'bottom top', scrub: 2 } });
 }
 
+/* ---------- 5) EVENTS: clip-path reveal + parallax pe poze ---------- */
+if (!reduce) {
+  gsap.utils.toArray('.ev-fr').forEach(el => {
+    const img = el.querySelector('.ev-img');
+    gsap.fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 60%', scrub: true } });
+    gsap.fromTo(img, { scale: 1.18, yPercent: -4 }, { scale: 1.02, yPercent: 4, ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+}
+
 reveal();
 
 /* ---------- Sanity ---------- */

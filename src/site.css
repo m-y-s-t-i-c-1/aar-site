@@ -1226,3 +1226,22 @@ main:not(#top):not(.contact-main){padding:clamp(120px,19vh,210px) var(--pad) cla
 .skip{position:fixed;left:12px;top:-80px;z-index:100;background:var(--crimson);color:#fff;padding:10px 14px;font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;transition:top .2s}
 .skip:focus{top:12px}
 @media (max-width:860px){.home-cta{padding-left:var(--pad)}}
+
+/* ============ patch: events gallery ============ */
+.ev{padding:clamp(90px,14vh,160px) var(--pad) clamp(80px,12vh,140px) calc(var(--pad)*1.6);border-top:1px solid var(--line)}
+.ev-h{font-weight:400;font-size:clamp(2.6rem,7vw,7rem);line-height:.95;letter-spacing:-.03em;margin-top:clamp(20px,3vw,40px);font-variation-settings:"opsz" 48}
+.ev-h em{color:var(--crimson)}
+.ev-p{margin-top:clamp(16px,2vw,28px);font-size:clamp(13px,1.1vw,16px);line-height:1.6;color:var(--dim);max-width:34em}
+.ev-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.6vw,24px);margin-top:clamp(40px,6vw,80px);align-items:start}
+.ev-fr:nth-child(4n+2){margin-top:clamp(24px,5vw,72px)}
+.ev-fr:nth-child(4n+4){margin-top:clamp(12px,2.5vw,36px)}
+.ev-img{aspect-ratio:3/4;background-size:cover;background-position:center;background-color:#1b1614;will-change:transform}
+.ev-fr{overflow:hidden}
+.ev-fr figcaption{margin-top:12px;font:500 11px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.ev-fr figcaption b{display:block;font-weight:500;color:var(--ivory)}
+@media (max-width:860px){
+  .ev{padding-left:var(--pad)}
+  .ev-grid{grid-template-columns:repeat(2,1fr)}
+  .ev-fr:nth-child(n){margin-top:0}
+  .ev-fr:nth-child(even){margin-top:28px}
+}
