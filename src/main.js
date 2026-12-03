@@ -50,7 +50,7 @@ const slugOf = p => p.slug || toSlug(p.title);
 
 /* ---------- 1) HERO: liquid reveal ---------- */
 const hero = document.getElementById('hero');
-const liquid = initLiquid(hero, document.getElementById('reveal'), { base: BASE, reduce, coarse });
+const liquid = initLiquid(document.getElementById('hero-frame'), document.getElementById('reveal'), { base: BASE, reduce, coarse, events: hero });
 addEventListener('resize', liquid.size);
 let heroVisible = true;
 new IntersectionObserver(([e]) => (heroVisible = e.isIntersecting)).observe(hero);

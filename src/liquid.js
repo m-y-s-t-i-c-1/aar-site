@@ -19,7 +19,8 @@ void main(){
   c+=vec3(.7,.09,.16)*smoothstep(.3,.42,f)*(1.-smoothstep(.42,.55,f))*.7;
   gl_FragColor=vec4(c,1.);}`;
 
-export function initLiquid(frame, cv, { base, reduce, coarse }) {
+export function initLiquid(frame, cv, { base, reduce, coarse, events }) {
+  const ev = events || frame;
   const gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
   const la = document.createElement('canvas'), lb = document.createElement('canvas');
   let W = 1, H = 1, dirty = true;
@@ -79,13 +80,13 @@ export function initLiquid(frame, cv, { base, reduce, coarse }) {
     last = performance.now();
     userStarted = true;
   };
-  frame.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') grab(e.clientX, e.clientY); }, { passive: true });
+  ev.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') grab(e.clientX, e.clientY); }, { passive: true });
 
   // Touch: drag pe mobil muta metaballs
-  frame.addEventListener('touchstart', e => {
+  ev.addEventListener('touchstart', e => {
     if (e.touches.length) grab(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
-  frame.addEventListener('touchmove', e => {
+  ev.addEventListener('touchmove', e => {
     if (e.touches.length) grab(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
 
