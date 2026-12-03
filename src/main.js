@@ -1,6 +1,6 @@
 import { gsap, ScrollTrigger, initShell, getLenis, setBg, paint, reveal, esc, reduce, coarse, BASE } from './shell.js';
 import { initLiquid } from './liquid.js';
-import { PROJECTS, loadProjects, loadSettings } from './content.js';
+import { PROJECTS, loadProjects, loadSettings, cached } from './content.js';
 
 const ready = initShell();
 const mobileNative = matchMedia('(max-width: 860px), (prefers-reduced-motion: reduce)');
@@ -42,7 +42,7 @@ statement(st.textContent);
 /* ---------- 3) WORK: showcase orizontal (pin pe desktop, swipe nativ pe mobil) ---------- */
 const track = document.getElementById('track'), hs = document.getElementById('hscroll');
 const pbar = document.getElementById('pbar'), cur = document.getElementById('cur'), tot = document.getElementById('tot');
-let slides = PROJECTS;
+let slides = cached('projects') || PROJECTS;
 function renderSlides(list) {
   slides = list;
   track.innerHTML = list.map((p, i) => `<a class="slide" href="projects.html" data-cursor="${mobileNative.matches ? '' : 'View'}" aria-label="${esc(p.title)}, see projects">
@@ -58,7 +58,7 @@ function progress(p) {
   pbar.style.transform = `scaleX(${Math.max(0.04, p)})`;
   cur.textContent = String(Math.min(n, Math.round(p * (n - 1)) + 1)).padStart(2, '0');
 }
-renderSlides(PROJECTS);
+renderSlides(slides);
 
 const mm = gsap.matchMedia();
 mm.add('(min-width: 861px) and (prefers-reduced-motion: no-preference)', () => {

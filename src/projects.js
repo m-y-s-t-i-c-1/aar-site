@@ -1,9 +1,9 @@
 import { gsap, initShell, reveal, paint, esc, reduce } from './shell.js';
-import { PROJECTS, CATS, loadProjects } from './content.js';
+import { PROJECTS, CATS, loadProjects, cached } from './content.js';
 
 initShell();
 const grid = document.getElementById('pj'), bar = document.getElementById('filters');
-let items = PROJECTS, filter = 'all';
+let items = cached('projects') || PROJECTS, filter = 'all';
 
 function render() {
   grid.innerHTML = items.map((p, i) => `<li class="card" data-cat="${esc(p.cat)}" tabindex="0" data-reveal style="--i:${i % 2}">

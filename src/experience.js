@@ -1,5 +1,5 @@
 import { initShell, reveal, esc } from './shell.js';
-import { JOBS, loadJobs } from './content.js';
+import { JOBS, loadJobs, cached } from './content.js';
 
 initShell();
 const el = document.getElementById('xp');
@@ -16,7 +16,7 @@ function render(items) {
   </li>`).join('');
   reveal(el);
 }
-render(JOBS);
+render(cached('jobs') || JOBS);
 
 el.addEventListener('click', e => {
   const head = e.target.closest('.xhead'); if (!head) return;

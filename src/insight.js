@@ -10,7 +10,7 @@ const a = slug && await sanity(`*[_type == "article" && slug.current == $slug][0
 if (!a) {
   el.innerHTML = `<a class="back mono" href="insights.html">← Insights</a><h1>Not found</h1><p class="ins-empty">This article does not exist or is not published yet.</p>`;
 } else {
-  document.title = `${a.title} · Ali Abbas Rizvi`;
+  document.title = `${a.title} · Ali Rizvi`;
   if (a.excerpt) document.querySelector('meta[name="description"]')?.setAttribute('content', a.excerpt);
   const mins = a.chars ? Math.max(1, Math.round(a.chars / 5 / 200)) : 0;
   el.innerHTML = `<a class="back mono" href="insights.html">← Insights</a>
