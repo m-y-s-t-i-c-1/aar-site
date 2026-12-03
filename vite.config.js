@@ -5,10 +5,11 @@ const SITE_URL = (process.env.SITE_URL || 'https://m-y-s-t-i-c-1.github.io').rep
 const BASE = process.env.BASE_PATH || (process.env.SITE_URL ? '/' : '/aar-site/');
 
 const pages = readdirSync('.').filter(f => f.endsWith('.html'));
+const OG = SITE_URL + BASE + 'og.jpg';
 const pageUrl = f => SITE_URL + BASE + (f === 'index.html' ? '' : f);
 
 const LINKS = [
-  ['01', 'About', './#top', null],
+  ['01', 'About', './#top', 'index.html'],
   ['02', 'Experience', 'experience.html', 'experience.html'],
   ['03', 'Projects', 'projects.html', 'projects.html'],
   ['04', 'Insights', 'insights.html', 'insights.html'],
@@ -44,21 +45,25 @@ html{background:#0d0c0b}
 <script>(function(){var d=document.documentElement;d.classList.add('js');try{var s=sessionStorage;if(d.hasAttribute('data-home')&&!s.getItem('aar-seen')){d.classList.add('loading');s.setItem('aar-seen','1')}}catch(e){}setTimeout(function(){d.classList.remove('loading')},6000)})()</script>`;
 
 const navHtml = file => {
+  const skip = file === 'index.html' ? '#top' : '#main';
   const cur = file === 'insight.html' ? 'insights.html' : file;
   const links = LINKS.map(([n, label, href, page]) => `<a href="${href}"${page === cur ? ' aria-current="page"' : ''}><i>${n}</i>${label}</a>`).join('');
   const big = LINKS.map(([n, label, href]) => `<a href="${href}"><i>${n}</i>${label}</a>`).join('');
-  return `<div class="rail" aria-hidden="true"><i></i></div>
+  return `<a class="skip" href="${skip}">Skip to content</a>
+<div class="rail" aria-hidden="true"><i></i></div>
 <header class="bar"><nav class="nav" aria-label="Primary">${links}</nav><a class="logo" href="./" aria-label="Ali Rizvi, home"><b></b>A.R.</a><button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span></span><span></span><span class="sr">Menu</span></button></header>
 <div class="menu" id="menu"><nav aria-label="Menu">${big}</nav><p class="mono">Boston, MA</p></div>`;
 };
 
-const FOOT = `<footer class="foot"><div class="foot-row"><a class="foot-logo" href="./">A.R.<i>.</i></a><span>Boston, MA — <b data-clock>--:--</b></span><a href="#top" data-top>Back to top <span aria-hidden="true">↑</span></a><span>© <span data-year>2026</span></span></div></footer>`;
+const FOOT = `<footer class="foot"><div class="foot-row"><a class="foot-logo" href="./">A.R.<i>.</i></a><span>Boston, MA — <b data-clock>--:--</b></span><span class="foot-soc"><a href="https://www.linkedin.com/in/aliiirizvi" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/alliiey" target="_blank" rel="noopener">Instagram</a></span><a href="#top" data-top>Back to top <span aria-hidden="true">↑</span></a><span>© <span data-year>2026</span></span></div></footer>`;
 
 const seo = () => ({
   name: 'seo',
   transformIndexHtml(html, ctx) {
     const file = ctx.filename ? ctx.filename.split(/[\\/]/).pop() : 'index.html';
     return html
+      .replace('<meta property="og:image" content="__OG__">', '<meta property="og:image" content="__OG__">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Ali Rizvi">\n<meta name="twitter:image" content="__OG__">')
+      .replaceAll('__OG__', OG)
       .replace('<!--BOOT-->', BOOT).replace('<!--NAV-->', navHtml(file)).replace('<!--FOOT-->', FOOT)
       .replaceAll('__SITE_URL__', SITE_URL).replaceAll('__CANONICAL__', pageUrl(file));
   },
