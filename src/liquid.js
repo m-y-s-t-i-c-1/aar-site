@@ -1,5 +1,5 @@
 // Liquid reveal pe WebGL: metaballs din ultimele N puncte ale cursorului.
-// A = portret, B = echitatie. Canvasul acopera tot hero-ul. Pozele: public/img/portrait.jpg si equestrian.jpg.
+// A = portret, B = echitatie. Auto-reveal la load. Touch drag pe mobil.
 const N = 24;
 const VS = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
 const FS = `
@@ -71,11 +71,29 @@ export function initLiquid(frame, cv, { base, reduce, coarse }) {
   gl.uniform1i(gl.getUniformLocation(pr, 'A'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'B'), 1);
   const up = (unit, c) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); };
 
-  frame.addEventListener('pointermove', e => {
+  // ---- Pointer + Touch ----
+  let userStarted = false;
+  const grab = (cx, cy) => {
     const r = frame.getBoundingClientRect(), k = W / r.width;
-    pt.tx = (e.clientX - r.left) * k; pt.ty = (e.clientY - r.top) * k; last = performance.now();
-  });
+    pt.tx = (cx - r.left) * k; pt.ty = (cy - r.top) * k;
+    last = performance.now();
+    userStarted = true;
+  };
+  frame.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') grab(e.clientX, e.clientY); }, { passive: true });
+
+  // Touch: drag pe mobil muta metaballs
+  frame.addEventListener('touchstart', e => {
+    if (e.touches.length) grab(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  frame.addEventListener('touchmove', e => {
+    if (e.touches.length) grab(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
   size();
+
+  // ---- Auto-reveal la load ----
+  const revealStart = performance.now();
+  let revealed = reduce;
 
   function draw(now) {
     if (dirty) {
@@ -83,15 +101,36 @@ export function initLiquid(frame, cv, { base, reduce, coarse }) {
       paint(lb, im.b, 'equestrian.jpg', '#c4202e', '#2a0b10', .2);
       up(0, la); up(1, lb); dirty = false;
     }
-    const idle = reduce || now - last > 2500; // fara input, doua bloburi se plimba singure si fuzioneaza (pe telefon nu exista hover)
+
+    const idle = reduce || now - last > 2500;
     const t = now / 1000;
-    if (idle) { pt.tx = W / 2 + Math.cos(t * 0.7) * W * 0.3; pt.ty = H / 2 + Math.sin(t * 0.9) * H * 0.26; }
+    let radiusBoost = 0;
+
+    if (!revealed) {
+      const elapsed = now - revealStart;
+      if (userStarted) { revealed = true; }
+      else if (elapsed < 2200) {
+        const p = elapsed / 2200;
+        const e = 1 - Math.pow(1 - p, 3);
+        pt.tx = W * (0.08 + 0.84 * e);
+        pt.ty = H * (0.48 + Math.sin(e * Math.PI * 2.5) * 0.16);
+        last = now;
+        radiusBoost = W * 0.05 * (1 - p);
+      } else {
+        revealed = true;
+        last = now - 3000;
+      }
+    } else if (idle) {
+      pt.tx = W / 2 + Math.cos(t * 0.7) * W * 0.3;
+      pt.ty = H / 2 + Math.sin(t * 0.9) * H * 0.26;
+    }
+
     const px = pt.x, py = pt.y;
     pt.x += (pt.tx - pt.x) * 0.14; pt.y += (pt.ty - pt.y) * 0.14;
     const sp = Math.hypot(pt.x - px, pt.y - py) / W;
     for (let i = 0; i < N; i++) pts[i * 3 + 2] *= 0.92;
-    push(pt.x, pt.y, W * (0.1 + Math.min(sp * 3, 0.06) + (idle ? 0.03 * Math.sin(t * 2.5) : 0)));
-    if (idle) push(W / 2 + Math.cos(t * 0.5 + 2) * W * 0.32, H / 2 + Math.sin(t * 0.8 + 1) * H * 0.28, W * (0.09 + 0.025 * Math.sin(t * 3 + 1)));
+    push(pt.x, pt.y, W * (0.1 + Math.min(sp * 3, 0.06) + radiusBoost + (idle ? 0.03 * Math.sin(t * 2.5) : 0)));
+    if (idle && revealed) push(W / 2 + Math.cos(t * 0.5 + 2) * W * 0.32, H / 2 + Math.sin(t * 0.8 + 1) * H * 0.28, W * (0.09 + 0.025 * Math.sin(t * 3 + 1)));
     for (let i = 0; i < N * 3; i++) out[i] = pts[i] / W;
     gl.uniform3fv(uP, out); gl.uniform1f(uAsp, H / W);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

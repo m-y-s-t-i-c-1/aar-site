@@ -5,8 +5,12 @@ initShell();
 const grid = document.getElementById('pj'), bar = document.getElementById('filters');
 let items = cached('projects') || PROJECTS, filter = 'all';
 
+const toSlug = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slugOf = p => p.slug || toSlug(p.title);
+
 function render() {
-  grid.innerHTML = items.map((p, i) => `<li class="card" data-cat="${esc(p.cat)}" tabindex="0" data-reveal style="--i:${i % 2}">
+  grid.innerHTML = items.map((p, i) => `<li class="card" data-cat="${esc(p.cat)}" tabindex="0" data-reveal style="--i:${i % 2}" data-cursor="View">
+    <a class="card-link" href="project.html?slug=${encodeURIComponent(slugOf(p))}" aria-label="${esc(p.title)}, open case study"></a>
     <div class="card-bg" role="img" aria-label="${esc(p.alt || p.title)}" style="--c1:${p.color1 || '#3a3530'};--c2:${p.color2 || '#141210'}" ${p.img ? `data-img="${esc(p.img)}"` : ''}></div>
     <span class="card-n">${String(i + 1).padStart(2, '0')}</span>
     <div class="card-body">

@@ -1,37 +1,46 @@
 import { defineConfig } from 'vite';
 import { readdirSync } from 'node:fs';
 
-// Setari (variabile de mediu, optionale):
-//   SITE_URL  = domeniul final, ex. https://aliabbasrizvi.com  (fara slash la final)
-//   BASE_PATH = '/' pentru domeniu propriu, '/aar-site/' pentru github.io (implicit)
 const SITE_URL = (process.env.SITE_URL || 'https://m-y-s-t-i-c-1.github.io').replace(/\/$/, '');
 const BASE = process.env.BASE_PATH || (process.env.SITE_URL ? '/' : '/aar-site/');
 
-// toate fisierele .html din radacina devin pagini (multi-page)
 const pages = readdirSync('.').filter(f => f.endsWith('.html'));
 const pageUrl = f => SITE_URL + BASE + (f === 'index.html' ? '' : f);
 
-// Bucati comune de HTML (nav, footer, boot), injectate la build in fiecare pagina.
-// In fisierele .html scrii doar <!--BOOT-->, <!--NAV--> si <!--FOOT-->.
 const LINKS = [
-  ['01', 'About', './#about', null],
+  ['01', 'About', './#top', null],
   ['02', 'Experience', 'experience.html', 'experience.html'],
   ['03', 'Projects', 'projects.html', 'projects.html'],
   ['04', 'Insights', 'insights.html', 'insights.html'],
   ['05', 'Contact', 'contact.html', 'contact.html'],
 ];
 
-// paginile din meniu se incarca din timp (prefetch imediat, prerender la hover), deci click-ul e instant
 const SPEC = JSON.stringify({
   prefetch: [{ where: { selector_matches: '.bar a, .menu a, .foot a:not([data-top])' }, eagerness: 'eager' }],
   prerender: [{ where: { selector_matches: '.bar a, .menu a' }, eagerness: 'moderate' }],
 });
 
-const BOOT = `<style>html{background:#0d0c0b}@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}</style>
+const BOOT = `<style>
+html{background:#0d0c0b}
+@view-transition{navigation:auto}
+::view-transition-old(root),
+::view-transition-new(root){
+  animation-duration:.72s;
+  animation-timing-function:cubic-bezier(.76,0,.24,1);
+}
+::view-transition-old(root){animation-name:vt-out;z-index:2}
+::view-transition-new(root){animation-name:vt-in;z-index:1}
+@keyframes vt-out{to{transform:translateY(-100%)}}
+@keyframes vt-in{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-old(root),
+  ::view-transition-new(root){animation-duration:.01s!important}
+}
+</style>
 <script type="speculationrules">${SPEC}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>(function(){var d=document.documentElement;d.classList.add('js');try{var s=sessionStorage;if(d.hasAttribute('data-home')&&!s.getItem('aar-seen')){d.classList.add('loading');s.setItem('aar-seen','1')}}catch(e){}setTimeout(function(){d.classList.remove('loading')},6000)})()</script>`;
 
 const navHtml = file => {
