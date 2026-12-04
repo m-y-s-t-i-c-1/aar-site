@@ -1,5 +1,6 @@
 import { gsap, ScrollTrigger, initShell, getLenis, setBg, paint, reveal, esc, reduce, coarse, BASE } from './shell.js';
 import { initLiquid } from './liquid.js';
+import { initFluid } from './fluid.js';
 import { PROJECTS, loadProjects, loadSettings, cached } from './content.js';
 
 const ready = initShell();
@@ -50,7 +51,10 @@ const slugOf = p => p.slug || toSlug(p.title);
 
 /* ---------- 1) HERO: liquid reveal ---------- */
 const hero = document.getElementById('hero');
-const liquid = initLiquid(document.getElementById('hero-frame'), document.getElementById('reveal'), { base: BASE, reduce, coarse, events: hero });
+const heroFrame = document.getElementById('hero-frame'), revealCv = document.getElementById('reveal'), liquidOpts = { base: BASE, reduce, coarse, events: hero };
+let liquid = null;
+try { liquid = initFluid(heroFrame, revealCv, liquidOpts); } catch (err) { console.warn('fluid reveal unavailable, using fallback', err); }
+if (!liquid) { const cv2 = revealCv.cloneNode(false); revealCv.replaceWith(cv2); liquid = initLiquid(heroFrame, cv2, liquidOpts); }
 addEventListener('resize', liquid.size);
 let heroVisible = true;
 new IntersectionObserver(([e]) => (heroVisible = e.isIntersecting)).observe(hero);
