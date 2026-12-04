@@ -64,7 +64,7 @@ const seo = () => ({
   },
   generateBundle() {
     const today = new Date().toISOString().slice(0, 10);
-    const urls = pages.filter(f => !['insight.html', '404.html'].includes(f)).map(f => `  <url><loc>${pageUrl(f)}</loc><lastmod>${today}</lastmod></url>`).join('\n');
+    const urls = pages.filter(f => !['insight.html', 'project.html', '404.html'].includes(f)).map(f => `  <url><loc>${pageUrl(f)}</loc><lastmod>${today}</lastmod></url>`).join('\n');
     this.emitFile({ type: 'asset', fileName: 'sitemap.xml',
       source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n` });
     this.emitFile({ type: 'asset', fileName: 'robots.txt',

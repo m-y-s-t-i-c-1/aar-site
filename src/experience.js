@@ -27,67 +27,48 @@ el.addEventListener('click', e => {
 
 loadJobs().then(list => list && render(list));
 
-/* ---------- In the room: 2 randuri, rotire ciclica in sensuri opuse ---------- */
-(function gallery() {
-  const sec = document.getElementById('events');
-  if (!sec) return;
-  const rows = [...sec.querySelectorAll('.ev-row')];
-
-  // numerotare continua 01–08 (inainte de duplicare)
-  let n = 0;
-  sec.querySelectorAll('.ev-fr figcaption').forEach(c => c.insertAdjacentHTML('afterbegin', `<i class="ev-n">${String(++n).padStart(2, '0')}</i>`));
-
-  if (reduce) return; // ramane derulabil manual, fara miscare
-
+/* ---------- In the room: carusel cilindric 3D (drag + scroll + inertie) ---------- */
+(function cylinder() {
+  const sec = document.getElementById('events'), stage = document.getElementById('evcyl'), ring = document.getElementById('evring');
+  if (!sec || !stage || !ring) return;
+  const items = [...ring.querySelectorAll('.ev-fr')];
+  items.forEach((f, i) => f.querySelector('figcaption')?.insertAdjacentHTML('afterbegin', `<i class="ev-n">${String(i + 1).padStart(2, '0')}</i>`));
+  paint(ring);
   sec.classList.add('ev-js');
-  const R = rows.map((row, ri) => {
-    const track = row.querySelector('.ev-track');
-    [...track.children].forEach(f => {          // duplicat doar pentru bucla fara cusatura
-      const c = f.cloneNode(true);
-      c.setAttribute('aria-hidden', 'true');
-      c.querySelector('.ev-img')?.removeAttribute('role');
-      track.appendChild(c);
-    });
-    paint(track);
-    return { row, track, imgs: [...track.querySelectorAll('.ev-img')], dir: ri % 2 ? 1 : -1, x: 0, k: 1, hover: false, vis: false, W: 1, lefts: [] };
-  });
 
-  const measure = () => R.forEach((r, ri) => {
-    r.W = r.track.scrollWidth / 2;
-    r.lefts = [...r.track.children].map(el => el.offsetLeft);
-    if (!r.init) { r.x = -r.W * (ri ? 0.62 : 0.08); r.init = true; }
-  });
-  measure();
-  addEventListener('resize', measure);
-  document.fonts?.ready.then(measure);
+  const n = items.length, step = 360 / n;
+  let R = 600, rot = 0, vel = 0, drag = false, lastX = 0, vis = false;
+  const layout = () => {
+    const w = items[0].offsetWidth || 240;
+    R = (w * 1.12) / 2 / Math.tan(Math.PI / n);
+    items.forEach((f, i) => f.style.transform = `translate(-50%,-62%) rotateY(${i * step}deg) translateZ(${R}px)`);
+  };
+  layout();
+  addEventListener('resize', layout);
+  document.fonts?.ready.then(layout);
+  new IntersectionObserver(([e]) => (vis = e.isIntersecting), { rootMargin: '200px' }).observe(stage);
 
-  R.forEach(r => {
-    r.row.addEventListener('pointerenter', () => (r.hover = true));
-    r.row.addEventListener('pointerleave', () => (r.hover = false));
-    new IntersectionObserver(([e]) => (r.vis = e.isIntersecting), { rootMargin: '200px' }).observe(r.row);
-  });
+  stage.addEventListener('pointerdown', e => { drag = true; lastX = e.clientX; vel = 0; stage.setPointerCapture?.(e.pointerId); });
+  stage.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - lastX; lastX = e.clientX; rot += dx * 0.28; vel = dx * 0.28; });
+  const up = () => (drag = false);
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
 
-  let last = performance.now();
   gsap.ticker.add(() => {
-    const now = performance.now(), dt = Math.min(now - last, 50) / 16.67; last = now;
-    const vel = getLenis()?.velocity || 0;           // scroll-ul accelereaza (si inverseaza) miscarea
-    R.forEach(r => {
-      if (!r.vis) return;
-      r.k += ((r.hover ? 0 : 1) - r.k) * 0.06 * dt;    // incetinire fina la hover
-      r.x += r.dir * (0.55 * r.k + vel * 0.12) * dt;
-      r.x = ((r.x % r.W) - r.W) % r.W;                  // x mereu in (-W, 0]
-      r.track.style.transform = `translate3d(${r.x}px,0,0)`;
-      const vw = r.row.clientWidth;
-      r.imgs.forEach((img, i) => {                      // parallax interior in functie de pozitie
-        const cx = r.lefts[i] + r.x + img.offsetWidth / 2;
-        const p = Math.max(-1, Math.min(1, (cx - vw / 2) / vw));
-        img.style.setProperty('--px', (p * -9).toFixed(2) + '%');
-      });
+    if (!vis) return;
+    if (!drag) {
+      const sv = getLenis()?.velocity || 0;
+      rot += vel + (reduce ? 0 : 0.08 + sv * 0.06);
+      vel *= 0.94;
+    }
+    ring.style.transform = `translateZ(${-R}px) rotateY(${rot}deg)`;
+    items.forEach((f, i) => {
+      const a = ((((i * step + rot) % 360) + 540) % 360) - 180;       // -180..180, 0 = in fata
+      const k = Math.cos(a * Math.PI / 180);
+      f.style.opacity = (0.25 + 0.75 * Math.max(0, k)).toFixed(3);
     });
   });
 
-  // intrare: randurile se deschid cu clip-path, pe scroll
-  R.forEach((r, i) => gsap.fromTo(r.row, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none',
-    scrollTrigger: { trigger: r.row, start: 'top 95%', end: 'top 55%', scrub: true } }));
+  if (!reduce) gsap.fromTo(stage, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none',
+    scrollTrigger: { trigger: stage, start: 'top 95%', end: 'top 50%', scrub: true } });
   ScrollTrigger.refresh();
 })();

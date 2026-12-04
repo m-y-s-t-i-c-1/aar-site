@@ -17,13 +17,13 @@ void main(){
   float gx=texture2D(M,uv+vec2(d.x,0.)).r-texture2D(M,uv-vec2(d.x,0.)).r;
   float gy=texture2D(M,uv+vec2(0.,d.y)).r-texture2D(M,uv-vec2(0.,d.y)).r;
   float w=fbm(uv*vec2(5.5,5.5*asp)+vec2(t*.09,-t*.06))-.5;
-  float mw=m+w*.34*smoothstep(.03,.4,m);
+  float mw=m+w*.55*smoothstep(.03,.4,m);
   float e=smoothstep(.47,.53,mw);
   float ring=smoothstep(.34,.47,mw)*(1.-smoothstep(.5,.62,mw));
   vec3 a=texture2D(A,uv).rgb;
   float l=pow(dot(a,vec3(.299,.587,.114)),1.1)*.97;
   vec3 ga=vec3(l)*vec3(1.,.985,.955);
-  vec2 o=vec2(gx,gy)*.2;
+  vec2 o=vec2(gx,gy)*.42;
   vec3 b=vec3(texture2D(B,uv+o*1.08).r,texture2D(B,uv+o).g,texture2D(B,uv+o*.94).b);
   vec3 c=mix(ga,b,e);
   c+=vec3(1.,.29,.11)*ring*.6;
@@ -31,7 +31,7 @@ void main(){
   gl_FragColor=vec4(c,1.);
 }`;
 
-const MW = 200; // latimea mastii
+const MW = 300; // latimea mastii
 
 export function initLiquid(frame, cv, { base, reduce, coarse, events }) {
   const ev = events || frame;
@@ -133,10 +133,10 @@ export function initLiquid(frame, cv, { base, reduce, coarse, events }) {
     pt.x += (pt.tx - ox) * k; pt.y += (pt.ty - oy) * k;
     const dist = Math.hypot(pt.x - px0, (pt.y - py0) * (H / W));
     const speed = Math.min(dist, .05);
-    const r = .27 + speed * 3.2 + (idle ? .02 * Math.sin(t * 2.2) : 0);
+    const r = .15 + speed * 3.6 + (idle ? .02 * Math.sin(t * 2.2) : 0);
 
     // fade
-    mx.fillStyle = reduce ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.04)'; mx.fillRect(0, 0, MW, MH);
+    mx.fillStyle = reduce ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.022)'; mx.fillRect(0, 0, MW, MH);
     if (started || introAt >= 0) {
       const steps = Math.max(1, Math.ceil(dist / (r * .3)));
       for (let i = 1; i <= steps; i++) stamp(px0 + (pt.x - px0) * i / steps, py0 + (pt.y - py0) * i / steps, r);
@@ -144,7 +144,7 @@ export function initLiquid(frame, cv, { base, reduce, coarse, events }) {
     px0 = pt.x; py0 = pt.y;
 
     up(2, mk);
-    gl.uniform1f(U('t'), t); gl.uniform1f(U('asp'), H / W); gl.uniform1f(U('px'), 2.5 / MW);
+    gl.uniform1f(U('t'), t); gl.uniform1f(U('asp'), H / W); gl.uniform1f(U('px'), 3 / MW);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 

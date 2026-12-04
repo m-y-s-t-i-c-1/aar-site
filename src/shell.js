@@ -162,6 +162,41 @@ export function tones() {
 }
 export const setBar = v => html.setAttribute('data-bar', v);
 
+
+/* ─── HYPERSPACE: tunel de linii in footer, accelereaza cand ajungi la capatul paginii ─── */
+function tunnel() {
+  const foot = document.querySelector('.foot');
+  if (!foot || reduce) return;
+  const cv = document.createElement('canvas');
+  cv.className = 'foot-tunnel'; cv.setAttribute('aria-hidden', 'true');
+  foot.prepend(cv);
+  const g = cv.getContext('2d');
+  const N = 140, st = Array.from({ length: N }, () => ({ a: Math.random() * Math.PI * 2, z: Math.random(), s: 0.4 + Math.random() * 0.6 }));
+  let W = 1, H = 1, vis = false, p = 0, sp = 0;
+  const size = () => { const r = foot.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5); W = cv.width = Math.round(r.width * d); H = cv.height = Math.round(r.height * d); };
+  size(); addEventListener('resize', size);
+  new IntersectionObserver(([e]) => (vis = e.isIntersecting)).observe(foot);
+  gsap.ticker.add(() => {
+    if (!vis) return;
+    const r = foot.getBoundingClientRect();
+    const tgt = Math.max(0, Math.min(1, (innerHeight - r.top) / Math.max(1, r.height)));   // 0..1 cat din footer e vizibil
+    p += (tgt - p) * 0.08;
+    const v = Math.abs(getLenis()?.velocity || 0);
+    sp += ((p * p * 0.022 + Math.min(v, 30) * 0.0006) - sp) * 0.1;
+    g.fillStyle = 'rgba(11,11,10,.28)'; g.fillRect(0, 0, W, H);
+    const cx = W / 2, cy = H * 0.46, maxR = Math.hypot(W, H) / 2;
+    g.lineCap = 'round';
+    for (const s of st) {
+      const z0 = s.z; s.z -= sp * s.s; if (s.z <= 0.02) { s.z = 1; s.a = Math.random() * Math.PI * 2; }
+      const r0 = (1 / (z0 + 0.05)) * 0.02 * maxR * 3, r1 = (1 / (s.z + 0.05)) * 0.02 * maxR * 3;
+      const c = Math.cos(s.a), si = Math.sin(s.a);
+      g.strokeStyle = `rgba(255,${Math.round(74 + (1 - s.z) * 140)},${Math.round(28 + (1 - s.z) * 180)},${(0.15 + (1 - s.z) * 0.85) * Math.min(1, p * 1.4)})`;
+      g.lineWidth = (0.6 + (1 - s.z) * 2.2) * (W / 1400 + 0.4);
+      g.beginPath(); g.moveTo(cx + c * r0, cy + si * r0); g.lineTo(cx + c * r1, cy + si * r1); g.stroke();
+    }
+  });
+}
+
 /* ─── LOADER ─── */
 function intro() {
   return new Promise(res => {
@@ -205,7 +240,7 @@ export function initShell() {
     const tick = () => clocks.forEach(c => (c.textContent = f.format(new Date())));
     tick(); setInterval(tick, 20000);
   }
-  cursor(); magnetic(); links();
+  cursor(); magnetic(); links(); tunnel();
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
   if (!html.hasAttribute('data-home')) requestAnimationFrame(() => { tones(); ScrollTrigger.refresh(); });
   return intro();
