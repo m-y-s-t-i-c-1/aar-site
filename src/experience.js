@@ -7,8 +7,8 @@ const el = document.getElementById('xp');
 function render(items) {
   el.innerHTML = items.map((j, i) => `<li class="xrow${i === 0 ? ' open' : ''}" data-reveal style="--i:${i}">
     <button class="xhead" type="button" aria-expanded="${i === 0}" aria-controls="xb${i}">
-      <span class="xnum"><b>${String(i + 1).padStart(2, '0')}</b><small>${esc(j.when)}</small></span>
-      <span class="xtitle"><em>${esc(j.role)}</em><small>— ${esc(j.company)}${j.location ? ', ' + esc(j.location) : ''}</small></span>
+      <span class="xwhen"><i>${String(i + 1).padStart(2, '0')}</i><b>${esc(j.when)}</b></span>
+      <span class="xtitle"><span class="xco">${esc(j.company)}</span><span class="xrole mono">${esc(j.role)}${j.location ? ' — ' + esc(j.location) : ''}</span></span>
       ${j.metric ? `<span class="xmetric"><b>${esc(j.metric.value)}</b><small>${esc(j.metric.label)}</small></span>` : '<span class="xmetric"></span>'}
       <span class="xplus" aria-hidden="true"></span>
     </button>

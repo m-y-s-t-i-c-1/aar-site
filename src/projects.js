@@ -1,4 +1,4 @@
-import { gsap, initShell, reveal, paint, esc, reduce } from './shell.js';
+import { gsap, initShell, reveal, esc, reduce } from './shell.js';
 import { PROJECTS, CATS, loadProjects, cached } from './content.js';
 
 initShell();
@@ -8,18 +8,24 @@ let items = cached('projects') || PROJECTS, filter = 'all';
 const toSlug = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const slugOf = p => p.slug || toSlug(p.title);
 
+const real = u => /^https?:\/\//i.test(u || '');
+const bigOf = p => p.metrics?.[0]?.value || p.tools?.[0]?.split(' ')[0] || '↗';
+
 function render() {
-  grid.innerHTML = items.map((p, i) => `<li class="card" data-cat="${esc(p.cat)}" tabindex="0" data-reveal style="--i:${i % 2}" data-cursor="View">
+  grid.innerHTML = items.map((p, i) => `<li class="card" data-cat="${esc(p.cat)}" data-reveal style="--i:${i % 2}" data-cursor="View">
     <a class="card-link" href="project.html?slug=${encodeURIComponent(slugOf(p))}" aria-label="${esc(p.title)}, open case study"></a>
-    <div class="card-bg" role="img" aria-label="${esc(p.alt || p.title)}" style="--c1:${p.color1 || '#3a3530'};--c2:${p.color2 || '#141210'}" ${p.img ? `data-img="${esc(p.img)}"` : ''}></div>
-    <span class="card-n">${String(i + 1).padStart(2, '0')}</span>
+    <div class="card-cover t${i % 4}">
+      ${real(p.img) ? `<div class="card-bg" role="img" aria-label="${esc(p.alt || p.title)}" style="background-image:url('${esc(p.img)}')"></div>` : ''}
+      <span class="card-n">${String(i + 1).padStart(2, '0')}</span>
+      <span class="card-big d" aria-hidden="true">${esc(bigOf(p))}</span>
+    </div>
     <div class="card-body">
       <h2>${esc(p.title)}</h2>
       <p class="card-meta mono">${[p.role, p.result].filter(Boolean).map(esc).join('<br>')}</p>
       ${p.summary ? `<p class="card-sum">${esc(p.summary)}</p>` : ''}
       ${p.tools?.length ? `<ul class="pills">${p.tools.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
     </div></li>`).join('');
-  paint(grid); reveal(grid); apply(false);
+  reveal(grid); apply(false);
   const cats = ['all', ...new Set(items.map(p => p.cat))];
   bar.innerHTML = '<span class="mono f-l">Filter:</span>' + cats.map(c => `<button type="button" class="f${c === filter ? ' on' : ''}" data-f="${esc(c)}" aria-pressed="${c === filter}">${c === 'all' ? 'All' : esc(CATS[c] || c)}</button>`).join('');
 }

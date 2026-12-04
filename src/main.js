@@ -1,165 +1,123 @@
-import { gsap, ScrollTrigger, initShell, getLenis, setBg, paint, reveal, esc, reduce, coarse, BASE } from './shell.js';
+import { gsap, ScrollTrigger, initShell, tones, setBar, setBg, paint, reveal, esc, reduce, coarse, BASE } from './shell.js';
 import { initLiquid } from './liquid.js';
-import { initFluid } from './fluid.js';
-import { PROJECTS, loadProjects, loadSettings, cached } from './content.js';
+import { PROJECTS, CATS, loadProjects, loadSettings, cached } from './content.js';
 
+const html = document.documentElement;
 const ready = initShell();
-const mobileNative = matchMedia('(max-width: 860px), (prefers-reduced-motion: reduce)');
-
+const pad = n => String(n).padStart(2, '0');
 const toSlug = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const slugOf = p => p.slug || toSlug(p.title);
 
-/* ---------- 0) MARQUEE kinetic intre .about si .work ---------- */
-(function injectMarquee() {
-  const work = document.getElementById('work');
-  if (!work || reduce) return;
-  const words = ['Growth', 'Strategy', 'AI', 'Equestrian', 'Boston', 'MBA', 'Rider'];
-  const seq = words.map(w => `<span>${w}</span><span class="msep" aria-hidden="true">◆</span>`).join('');
-  const m = document.createElement('div');
-  m.className = 'marquee';
-  m.setAttribute('aria-hidden', 'true');
-  m.innerHTML = `<div class="marquee-inner">${seq}${seq}</div>`;
-  work.parentNode.insertBefore(m, work);
-})();
-
-/* ---------- 0b) EQUESTRIAN — imbogatire vizuala ---------- */
-(function enhanceEquestrian() {
-  const equ = document.getElementById('equestrian');
-  if (!equ || equ.querySelector('.equ-watermark')) return;
-  const wm = document.createElement('span');
-  wm.className = 'equ-watermark';
-  wm.setAttribute('aria-hidden', 'true');
-  wm.textContent = 'E/W';
-  equ.insertBefore(wm, equ.firstChild);
-  const grid = equ.querySelector('.equ-grid');
-  if (grid) {
-    const ribbon = document.createElement('span');
-    ribbon.className = 'equ-ribbon';
-    ribbon.setAttribute('aria-hidden', 'true');
-    grid.appendChild(ribbon);
-  }
-  const copy = equ.querySelector('.equ-copy');
-  const p = copy?.querySelector('.equ-p');
-  if (copy && p && !copy.querySelector('.equ-pull')) {
-    const pull = document.createElement('p');
-    pull.className = 'equ-pull';
-    pull.setAttribute('aria-hidden', 'true');
-    pull.innerHTML = '<em>Two</em> disciplines.<br><span>One</span> goal.';
-    copy.insertBefore(pull, p.nextSibling);
-  }
-})();
-
-/* ---------- 1) HERO: liquid reveal ---------- */
+/* ───────── 1) HERO: liquid reveal full-fluid ───────── */
 const hero = document.getElementById('hero');
-const heroFrame = document.getElementById('hero-frame'), revealCv = document.getElementById('reveal'), liquidOpts = { base: BASE, reduce, coarse, events: hero };
-let liquid = null;
-try { liquid = initFluid(heroFrame, revealCv, liquidOpts); } catch (err) { console.warn('fluid reveal unavailable, using fallback', err); }
-if (!liquid) { const cv2 = revealCv.cloneNode(false); revealCv.replaceWith(cv2); liquid = initLiquid(heroFrame, cv2, liquidOpts); }
+const liquid = initLiquid(document.getElementById('hero-frame'), document.getElementById('reveal'), { base: BASE, reduce, coarse, events: hero });
 addEventListener('resize', liquid.size);
 let heroVisible = true;
 new IntersectionObserver(([e]) => (heroVisible = e.isIntersecting)).observe(hero);
 (function loop(now) { requestAnimationFrame(loop); if (heroVisible) liquid.draw(now); })(0);
+document.getElementById('hint').textContent = coarse ? 'Drag to reveal' : 'Move to reveal';
 
-const nameParts = gsap.utils.toArray('.name .m > span');
-if (reduce) gsap.set(nameParts, { opacity: 1 });
-else gsap.fromTo(nameParts, { yPercent: 112, opacity: 1 }, { yPercent: 0, duration: 1.4, stagger: 0.16, ease: 'power4.out', paused: true, id: 'nameIn' });
-ready.then(() => gsap.getById?.('nameIn')?.play());
-gsap.fromTo('.hero-meta > *', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.9, stagger: 0.1, delay: 0.2, ease: 'power3.out', paused: true, id: 'metaIn' });
-ready.then(() => gsap.getById('metaIn')?.play());
-
-/* ---------- 2) ABOUT: statement scrub ---------- */
-const HL = /(Artificial Intelligence|Northeastern|MBA)/g;
-const st = document.getElementById('statement');
-let wordTween;
-function statement(text) {
-  wordTween?.scrollTrigger?.kill(); wordTween?.kill();
-  let on = false;
-  st.innerHTML = text.replace(HL, '\u0001$1\u0002').split(' ').map(t => {
-    if (t.includes('\u0001')) on = true;
-    const w = `<span class="w${on ? ' hl' : ''}">${esc(t.replace(/[\u0001\u0002]/g, ''))}</span>`;
-    if (t.includes('\u0002')) on = false;
-    return w;
-  }).join(' ');
-  if (reduce) return;
-  wordTween = gsap.fromTo(st.querySelectorAll('.w'), { opacity: 0.14 }, { opacity: 1, stagger: 0.1, ease: 'none',
-    scrollTrigger: { trigger: st, start: 'top 82%', end: 'bottom 50%', scrub: true } });
-}
-statement(st.textContent);
-
-/* ---------- 3) WORK: showcase orizontal (slide → project.html?slug=...) ---------- */
-const track = document.getElementById('track'), hs = document.getElementById('hscroll');
-const pbar = document.getElementById('pbar'), cur = document.getElementById('cur'), tot = document.getElementById('tot');
-let slides = cached('projects') || PROJECTS;
-function renderSlides(list) {
-  slides = list;
-  track.innerHTML = list.map((p, i) => `<a class="slide" href="project.html?slug=${encodeURIComponent(slugOf(p))}" data-cursor="${mobileNative.matches ? '' : 'View'}" aria-label="${esc(p.title)}, open case study">
-    <div class="slide-img" role="img" aria-label="${esc(p.alt || p.title)}" style="--c1:${p.color1 || '#3a3530'};--c2:${p.color2 || '#141210'}" ${p.img ? `data-img="${esc(p.img)}"` : ''}></div>
-    <span class="slide-n">${String(i + 1).padStart(2, '0')}</span>
-    <h3 class="slide-t">${esc(p.title)}</h3>
-    <p class="slide-d mono">${[p.role, p.result].filter(Boolean).map(esc).join('<br>')}</p></a>`).join('');
-  paint(track); tot.textContent = String(list.length).padStart(2, '0');
-  progress(0);
-}
-function progress(p) {
-  const n = slides.length;
-  pbar.style.transform = `scaleX(${Math.max(0.04, p)})`;
-  cur.textContent = String(Math.min(n, Math.round(p * (n - 1)) + 1)).padStart(2, '0');
-}
-renderSlides(slides);
-
-const mm = gsap.matchMedia();
-mm.add('(min-width: 861px) and (prefers-reduced-motion: no-preference)', () => {
-  const dist = () => Math.max(0, track.scrollWidth - hs.clientWidth);
-  const tween = gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: {
-    trigger: '#work', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1,
-    onUpdate: self => progress(self.progress) } });
-  const st = tween.scrollTrigger;
-  const go = i => getLenis()?.scrollTo(st.start + (i / Math.max(1, slides.length - 1)) * (st.end - st.start), { duration: 1.2 });
-  const idx = () => Math.round(st.progress * (slides.length - 1));
-  const prev = () => go(Math.max(0, idx() - 1)), next = () => go(Math.min(slides.length - 1, idx() + 1));
-  document.getElementById('prev').onclick = prev; document.getElementById('next').onclick = next;
-  let down = false, sx = 0, s0 = 0, moved = 0;
-  const onDown = e => { down = true; sx = e.clientX; s0 = scrollY; moved = 0; };
-  const onMove = e => { if (!down) return; const dx = e.clientX - sx; moved = Math.max(moved, Math.abs(dx)); getLenis()?.scrollTo(s0 - dx * 1.5, { immediate: true }); };
-  const onUp = () => (down = false);
-  const noClick = e => { if (moved > 6) { e.preventDefault(); moved = 0; } };
-  track.addEventListener('pointerdown', onDown); addEventListener('pointermove', onMove); addEventListener('pointerup', onUp);
-  track.addEventListener('click', noClick, true); track.addEventListener('dragstart', e => e.preventDefault());
-  return () => { removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); track.removeEventListener('pointerdown', onDown); track.removeEventListener('click', noClick, true); };
+const nameIn = gsap.utils.toArray('.name .m > span');
+if (!reduce) gsap.set(nameIn, { yPercent: 112 });
+ready.then(() => {
+  liquid.intro();
+  if (!reduce) {
+    gsap.to(nameIn, { yPercent: 0, duration: 1.5, stagger: 0.16, ease: 'power4.out' });
+    gsap.from('.hero-meta > *, .hero-tag', { opacity: 0, y: 14, duration: 1, stagger: 0.08, delay: 0.4, ease: 'power3.out' });
+  }
 });
-mm.add('(max-width: 860px), (prefers-reduced-motion: reduce)', () => {
-  const onScroll = () => progress(hs.scrollWidth > hs.clientWidth ? hs.scrollLeft / (hs.scrollWidth - hs.clientWidth) : 0);
-  hs.addEventListener('scroll', onScroll, { passive: true });
-  const step = d => hs.scrollBy({ left: d * (hs.clientWidth * 0.8), behavior: 'smooth' });
-  document.getElementById('prev').onclick = () => step(-1); document.getElementById('next').onclick = () => step(1);
-  return () => hs.removeEventListener('scroll', onScroll);
-});
-
-/* ---------- 4) EQUESTRIAN parallax ---------- */
 if (!reduce) {
-  const figures = gsap.utils.toArray('.equ-fr');
-  const copy = document.querySelector('.equ-copy');
-  const pull = document.querySelector('.equ-pull');
-  const watermark = document.querySelector('.equ-watermark');
-  figures.forEach((el, i) => {
-    gsap.fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none',
-      scrollTrigger: { trigger: el, start: 'top 92%', end: 'top 45%', scrub: true } });
-    gsap.fromTo(el.querySelector('.equ-img'), { yPercent: -8, scale: 1.14 }, { yPercent: 8, scale: 1.14, ease: 'none',
-      scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
-    const dir = i === 0 ? -1 : 1;
-    gsap.fromTo(el, { rotate: dir * 2.5, yPercent: dir * 4 }, { rotate: 0, yPercent: 0, ease: 'none',
-      scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 40%', scrub: 1 } });
-  });
-  if (copy) gsap.fromTo(copy, { yPercent: 4 }, { yPercent: -4, ease: 'none',
-    scrollTrigger: { trigger: copy, start: 'top bottom', end: 'bottom top', scrub: true } });
-  if (pull) gsap.fromTo(pull, { scale: 0.94, opacity: 0.4 }, { scale: 1, opacity: 1, ease: 'none',
-    scrollTrigger: { trigger: pull, start: 'top 90%', end: 'top 40%', scrub: true } });
-  if (watermark) gsap.fromTo(watermark, { xPercent: -3 }, { xPercent: 3, ease: 'none',
-    scrollTrigger: { trigger: '#equestrian', start: 'top bottom', end: 'bottom top', scrub: 2 } });
+  gsap.to('.name .m:first-of-type', { xPercent: -14, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.name .m:last-of-type', { xPercent: 14, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('#hero-frame', { yPercent: -7, scale: 1.05, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
 }
 
-reveal();
+/* ───────── 2) MANIFEST: cuvinte care se aprind la scroll + chips foto ───────── */
+const st = document.getElementById('statement');
+const DEFAULT = 'I’m an [AI MBA] candidate in Boston, working on [growth and strategy] for startups {a} — and off the clock, an [IHSA Regionals champion] in the saddle {b}';
+const CHIPS = { a: 'img/portrait.jpg', b: 'img/equestrian.jpg' };
+let wordTween;
+function statement(src) {
+  wordTween?.scrollTrigger?.kill(); wordTween?.kill();
+  st.innerHTML = src.split(/(\[[^\]]+\]|\{[ab]\})/).filter(Boolean).map(part => {
+    if (part[0] === '{') return `<span class="w chip" data-img="${CHIPS[part[1]]}" aria-hidden="true"></span>`;
+    const hl = part[0] === '[', txt = hl ? part.slice(1, -1) : part;
+    return txt.split(/\s+/).filter(Boolean).map(w => `<span class="w${hl ? ' hl' : ''}">${esc(w)}</span>`).join(' ') + ' ';
+  }).join('');
+  paint(st);
+  const words = st.querySelectorAll('.w');
+  if (reduce) return words.forEach(w => (w.style.opacity = 1));
+  wordTween = gsap.fromTo(words, { opacity: 0.13 }, { opacity: 1, stagger: 0.12, ease: 'none',
+    scrollTrigger: { trigger: st, start: 'top 82%', end: 'bottom 55%', scrub: true } });
+}
+statement(DEFAULT);
 
-/* ---------- Sanity ---------- */
-loadSettings().then(s => { if (s.statement) statement(s.statement); ScrollTrigger.refresh(); });
-loadProjects().then(list => { if (list) { renderSlides(list); ScrollTrigger.refresh(); } });
+/* ───────── 3) WORK: panouri care se deschid cu clip-path peste cel anterior ───────── */
+const work = document.getElementById('work'), stack = document.getElementById('stack');
+const cur = document.getElementById('cur'), tot = document.getElementById('tot'), wlink = document.getElementById('wlink');
+let slides = cached('projects') || PROJECTS, tl;
+const real = u => /^https?:\/\//i.test(u || '');
+const bigOf = p => p.metrics?.[0]?.value || p.tools?.[0]?.split(' ')[0] || '↗';
+const labOf = p => p.metrics?.[0]?.label || '';
+const toneOf = i => ([0, 3].includes(i % 4) ? 'light' : 'dark');
+
+function build(list) {
+  tl?.scrollTrigger?.kill(true); tl?.kill();
+  gsap.set(stack, { clearProps: 'all' });
+  slides = list;
+  stack.innerHTML = list.map((p, i) => `<article class="wp t${i % 4}" data-i="${i}">
+    ${real(p.img) ? `<div class="wp-bg" role="img" aria-label="${esc(p.alt || p.title)}" style="background-image:url('${esc(p.img)}')"></div>` : ''}
+    <p class="wp-n mono">${pad(i + 1)} — ${esc(CATS[p.cat] || p.cat || '')}</p>
+    <p class="wp-big d" aria-hidden="true">${esc(bigOf(p))}</p><p class="wp-bl mono">${esc(labOf(p))}</p>
+    <h3 class="wp-t d">${esc(p.title)}</h3>
+    <p class="wp-r mono">${[p.role, p.result].filter(Boolean).map(esc).join(' · ')}</p></article>`).join('');
+  tot.textContent = pad(list.length);
+  wire();
+}
+
+function wire() {
+  const n = slides.length, els = [...stack.children];
+  const set = i => {
+    cur.textContent = pad(i + 1);
+    wlink.href = `project.html?slug=${encodeURIComponent(slugOf(slides[i]))}`;
+    wlink.setAttribute('aria-label', `Open case study: ${slides[i].title}`);
+    work.className = `work on-${i % 4}`;
+    els.forEach((e, k) => e.setAttribute('aria-hidden', String(k !== i)));
+    setBar(toneOf(i));
+  };
+  if (reduce || n < 2) {              // fara miscare: panourile se aseaza una sub alta
+    work.classList.add('static'); els.forEach(e => gsap.set(e, { clearProps: 'all' }));
+    wlink.hidden = n < 1; set(0); return;
+  }
+  els.forEach((e, i) => { if (i) { gsap.set(e, { clipPath: 'inset(100% 0% 0% 0%)' }); gsap.set(e.querySelector('.wp-big'), { yPercent: 35 }); } });
+  tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
+    trigger: work, start: 'top top', end: () => '+=' + (n - 1) * innerHeight * 1.1, pin: true, scrub: 0.5, anticipatePin: 1, invalidateOnRefresh: true,
+    onUpdate: s => set(Math.round(s.progress * (n - 1))),
+    onToggle: s => s.isActive && set(Math.round(s.progress * (n - 1))),
+  } });
+  els.forEach((e, i) => {
+    if (!i) return;
+    tl.to(e, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1 }, i - 1);
+    tl.to(e.querySelector('.wp-big'), { yPercent: 0, duration: 1 }, i - 1);
+    tl.to(els[i - 1].querySelector('.wp-t'), { yPercent: -14, duration: 1 }, i - 1);
+  });
+  set(0);
+}
+build(slides);
+
+/* ───────── 4) RIDER: marquee outline + cadre cu clip-path ───────── */
+if (!reduce) {
+  gsap.fromTo('#rmq', { xPercent: 0 }, { xPercent: -42, ease: 'none', scrollTrigger: { trigger: '#equestrian', start: 'top bottom', end: 'bottom top', scrub: true } });
+  [['#fa', 'inset(100% 0% 0% 0%)', 1], ['#fb', 'inset(0% 0% 100% 0%)', -1]].forEach(([sel, from, dir]) => {
+    gsap.fromTo(sel, { clipPath: from }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: sel, start: 'top 95%', end: 'top 45%', scrub: true } });
+    gsap.fromTo(sel + ' > div', { yPercent: -7 * dir }, { yPercent: 7 * dir, ease: 'none', scrollTrigger: { trigger: sel, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+  gsap.fromTo('.outro-t', { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, ease: 'none', stagger: 0.1, scrollTrigger: { trigger: '.outro', start: 'top 75%', end: 'top 15%', scrub: true } });
+}
+paint(); reveal();
+tones();
+document.fonts?.ready.then(() => ScrollTrigger.refresh());
+
+/* ───────── Sanity ───────── */
+loadSettings().then(s => { if (s.statement && !/^Ali Rizvi is studying/i.test(s.statement)) { statement(s.statement.replace(/(Artificial Intelligence|Northeastern|MBA)/g, '[$1]')); ScrollTrigger.refresh(); } });
+loadProjects().then(list => { if (list) { build(list); ScrollTrigger.refresh(); } });

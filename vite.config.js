@@ -9,7 +9,7 @@ const OG = SITE_URL + BASE + 'og.jpg';
 const pageUrl = f => SITE_URL + BASE + (f === 'index.html' ? '' : f);
 
 const LINKS = [
-  ['01', 'About', './#top', 'index.html'],
+  ['01', 'Home', './', 'index.html'],
   ['02', 'Experience', 'experience.html', 'experience.html'],
   ['03', 'Projects', 'projects.html', 'projects.html'],
   ['04', 'Insights', 'insights.html', 'insights.html'],
@@ -17,22 +17,17 @@ const LINKS = [
 ];
 
 const SPEC = JSON.stringify({
-  prefetch: [{ where: { selector_matches: '.bar a, .menu a, .foot a:not([data-top])' }, eagerness: 'eager' }],
-  prerender: [{ where: { selector_matches: '.bar a, .menu a' }, eagerness: 'moderate' }],
+  prefetch: [{ where: { selector_matches: '.menu a, .foot a:not([data-top])' }, eagerness: 'eager' }],
+  prerender: [{ where: { selector_matches: '.menu a' }, eagerness: 'moderate' }],
 });
 
 const BOOT = `<style>
-html{background:#0d0c0b}
+html{background:#ebe7df}
 @view-transition{navigation:auto}
-::view-transition-old(root),
-::view-transition-new(root){
-  animation-duration:.72s;
-  animation-timing-function:cubic-bezier(.76,0,.24,1);
-}
-::view-transition-old(root){animation-name:vt-out;z-index:2}
-::view-transition-new(root){animation-name:vt-in;z-index:1}
-@keyframes vt-out{to{transform:translateY(-100%)}}
-@keyframes vt-in{from{transform:translateY(100%)}}
+::view-transition-old(root){animation:vt-out .85s cubic-bezier(.76,0,.24,1) both}
+::view-transition-new(root){animation:vt-in .85s cubic-bezier(.76,0,.24,1) both;z-index:2}
+@keyframes vt-out{to{transform:translateY(-14vh) scale(.97);opacity:.35}}
+@keyframes vt-in{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 @media (prefers-reduced-motion:reduce){
   ::view-transition-old(root),
   ::view-transition-new(root){animation-duration:.01s!important}
@@ -41,21 +36,21 @@ html{background:#0d0c0b}
 <script type="speculationrules">${SPEC}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>(function(){var d=document.documentElement;d.classList.add('js');try{var s=sessionStorage;if(d.hasAttribute('data-home')&&!s.getItem('aar-seen')){d.classList.add('loading');s.setItem('aar-seen','1')}}catch(e){}setTimeout(function(){d.classList.remove('loading')},6000)})()</script>`;
+
+const roll = t => `<span class="roll"><span>${t}</span><span aria-hidden="true">${t}</span></span>`;
 
 const navHtml = file => {
   const skip = file === 'index.html' ? '#top' : '#main';
-  const cur = file === 'insight.html' ? 'insights.html' : file;
-  const links = LINKS.map(([n, label, href, page]) => `<a href="${href}"${page === cur ? ' aria-current="page"' : ''}><i>${n}</i>${label}</a>`).join('');
-  const big = LINKS.map(([n, label, href]) => `<a href="${href}"><i>${n}</i>${label}</a>`).join('');
+  const cur = file === 'insight.html' ? 'insights.html' : file === 'project.html' ? 'projects.html' : file;
+  const big = LINKS.map(([n, label, href, page]) => `<a href="${href}"${page === cur ? ' aria-current="page"' : ''}><i>${n}</i>${roll(label)}</a>`).join('');
   return `<a class="skip" href="${skip}">Skip to content</a>
-<div class="rail" aria-hidden="true"><i></i></div>
-<header class="bar"><nav class="nav" aria-label="Primary">${links}</nav><a class="logo" href="./" aria-label="Ali Rizvi, home"><b></b>A.R.</a><button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span></span><span></span><span class="sr">Menu</span></button></header>
-<div class="menu" id="menu"><nav aria-label="Menu">${big}</nav><p class="mono">Boston, MA</p></div>`;
+<header class="bar"><a class="logo" href="./" aria-label="Ali Rizvi, home">Ali Rizvi</a><p class="bar-mid mono" aria-hidden="true">Boston <b data-clock>--:--</b></p><button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span class="bt"><span>Menu</span><span aria-hidden="true">Close</span></span><span class="bl" aria-hidden="true"><i></i><i></i></span></button></header>
+<div class="menu" id="menu"><nav aria-label="Menu">${big}</nav><div class="menu-foot mono"><span>Boston, MA</span><a href="https://www.linkedin.com/in/aliiirizvi" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/alliiey" target="_blank" rel="noopener">Instagram</a></div></div>`;
 };
 
-const FOOT = `<footer class="foot"><div class="foot-row"><a class="foot-logo" href="./">A.R.<i>.</i></a><span>Boston, MA — <b data-clock>--:--</b></span><span class="foot-soc"><a href="https://www.linkedin.com/in/aliiirizvi" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/alliiey" target="_blank" rel="noopener">Instagram</a></span><a href="#top" data-top>Back to top <span aria-hidden="true">↑</span></a><span>© <span data-year>2026</span></span></div></footer>`;
+const FOOT = `<footer class="foot" data-tone="dark"><a class="foot-hi" href="contact.html" data-cursor="Say hi"><span class="mono">Have a project in mind?</span><span class="foot-big">Say hello<i aria-hidden="true">↗</i></span></a><div class="foot-row mono"><span>© <span data-year>2026</span> Ali Rizvi</span><span>Boston, MA — <b data-clock>--:--</b></span><span class="foot-soc"><a href="https://www.linkedin.com/in/aliiirizvi" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/alliiey" target="_blank" rel="noopener">Instagram</a></span><a href="#top" data-top>Back to top ↑</a></div></footer>`;
 
 const seo = () => ({
   name: 'seo',

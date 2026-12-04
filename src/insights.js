@@ -11,21 +11,11 @@ const wrap = document.getElementById('ins-wrap');
 
 const Q = `*[_type == "article" && defined(slug.current)] | order(publishedAt desc){title, "slug": slug.current, publishedAt, excerpt, category, "chars": length(pt::text(body)), "cover": cover.asset->url, "alt": cover.alt}`;
 
-/* Watermark „04" în spatele head-ului (injectat, aria-hidden) */
-(function watermark() {
-  if (!wrap || wrap.querySelector('.ins-watermark')) return;
-  const wm = document.createElement('span');
-  wm.className = 'ins-watermark';
-  wm.setAttribute('aria-hidden', 'true');
-  wm.textContent = '04';
-  wrap.insertBefore(wm, wrap.firstChild);
-})();
-
 const mins = a => (a.chars ? Math.max(1, Math.round(a.chars / 5 / 200)) : 0);
 const meta = a => [fmtDate(a.publishedAt), mins(a) && `${mins(a)} min read`].filter(Boolean).map(esc).join(' <span aria-hidden="true">·</span> ');
 
 const card = (a, big, i) => `<a class="icard${big ? ' big' : ''}" data-reveal style="--i:${i}" href="insight.html?slug=${encodeURIComponent(a.slug)}" data-cursor="Read">
-  <div class="icard-img" role="img" aria-label="${esc(a.alt || a.title)}" style="--c1:${['#7a1220', '#3a2a26', '#5a1a14', '#b3162a'][i % 4]};--c2:#140c0c" ${a.cover ? `data-img="${esc(a.cover)}"` : ''}></div>
+  <div class="icard-img" role="img" aria-label="${esc(a.alt || a.title)}" style="background-color:${['#ff4a1c', '#0b0b0a', '#7a4526', '#cfc9bd'][i % 4]}" ${a.cover ? `data-img="${esc(a.cover)}"` : ''}></div>
   <div class="icard-t">
     ${a.category ? `<p class="icard-c mono">${esc(a.category)}</p>` : ''}
     <h2>${esc(a.title)}</h2>

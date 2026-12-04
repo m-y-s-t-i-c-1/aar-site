@@ -1,5 +1,5 @@
-import { initShell, reveal, esc, paint } from './shell.js';
-import { findProject, CATS } from './content.js';
+import { initShell, reveal, esc, paint, tones, ScrollTrigger } from './shell.js';
+import { findProject, CATS, PROJECTS, cached } from './content.js';
 
 initShell();
 
@@ -16,19 +16,20 @@ if (!p) {
   if (p.summary) document.querySelector('meta[name="description"]')?.setAttribute('content', p.summary);
 
   const cat = CATS[p.cat] || p.cat || '';
-  const c1 = p.color1 || '#3a3530', c2 = p.color2 || '#141210';
+  const list = cached('projects') || PROJECTS;
+  const slugOf = x => x.slug || String(x.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const metrics = (p.metrics || []).map((m, i) => `<div style="--i:${i}"><dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd></div>`).join('');
   const steps = (p.approach || []).map((t, i) => `<li style="--i:${i}"><span class="step-n mono">0${i + 1}</span><p>${esc(t)}</p></li>`).join('');
   const tools = (p.tools || []).map(t => `<li>${esc(t)}</li>`).join('');
 
   el.innerHTML = `
     <a class="back mono" href="projects.html">← All projects</a>
-    <p class="eyebrow">${esc(cat)}</p>
+    <p class="eyebrow"><i>◆</i> ${esc(cat)}</p>
     <h1 class="case-h">${esc(p.title)}</h1>
     <p class="case-meta mono">${[p.role, p.result].filter(Boolean).map(esc).join(' <span aria-hidden="true">·</span> ')}</p>
 
-    <div class="case-hero" data-reveal>
-      <div class="case-hero-img" role="img" aria-label="${esc(p.alt || p.title)}" style="--c1:${c1};--c2:${c2}" ${p.img ? `data-img="${esc(p.img)}"` : ''}></div>
+    <div class="case-hero t${Math.max(0, (list.findIndex(x => slugOf(x) === slug))) % 4}" data-reveal>
+      ${/^https?:\/\//i.test(p.img || '') ? `<div class="case-hero-img" role="img" aria-label="${esc(p.alt || p.title)}" data-img="${esc(p.img)}"></div>` : ''}
       ${metrics ? `<dl class="case-metrics">${metrics}</dl>` : ''}
     </div>
 
@@ -52,7 +53,7 @@ if (!p) {
       <ul class="pills">${tools}</ul>
     </aside>` : ''}
 
-    <a class="case-next mag" href="projects.html">
+    <a class="case-next" href="projects.html" data-tone="dark">
       <span class="mono">Back to</span>
       <b>All projects</b>
       <span class="ring" aria-hidden="true">↗</span>
@@ -60,4 +61,5 @@ if (!p) {
 
   paint(el);
   reveal();
+  requestAnimationFrame(() => { tones(); ScrollTrigger.refresh(); });
 }

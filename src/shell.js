@@ -1,6 +1,5 @@
-// Comun tuturor paginilor: scroll lin (Lenis), cursor, tranzitii intre pagini,
-// meniu mobil, ceas Boston, reveal la scroll, butoane magnetice, footer gigantic,
-// VELOCITY SKEW (titlurile se inclina pe scroll).
+// Comun tuturor paginilor (v3): scroll lin (Lenis), cursor, meniu overlay, ceas Boston,
+// reveal la scroll, butoane magnetice, ton de bara (light/dark) dupa sectiune, loader.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -41,6 +40,7 @@ export function reveal(root = document) {
   root.querySelectorAll('.icard:not([data-cursor])').forEach(el => (el.dataset.cursor = 'Read'));
   root.querySelectorAll('.ins-more a:not([data-cursor])').forEach(el => (el.dataset.cursor = 'Read'));
   root.querySelectorAll('.case-next:not([data-cursor])').forEach(el => (el.dataset.cursor = 'Back'));
+  root.querySelectorAll('.ev-row:not([data-cursor])').forEach(el => (el.dataset.cursor = 'Drag'));
 
   const els = root.querySelectorAll('[data-reveal]:not(.in)');
   if (reduce || !('IntersectionObserver' in window)) return els.forEach(e => e.classList.add('in'));
@@ -86,7 +86,7 @@ function cursor() {
 
 function magnetic() {
   if (!fine || reduce) return;
-  const items = [...document.querySelectorAll('.mag')];
+  const items = [...document.querySelectorAll('.mag, .orb')];
   if (!items.length) return;
   addEventListener('pointermove', e => {
     for (const el of items) {
@@ -123,10 +123,10 @@ function links() {
     if (url.origin !== location.origin) return;
     const currentPath = norm(location.pathname);
     const targetPath = norm(url.pathname);
-    if (currentPath === targetPath && url.search === location.search && url.hash) {
+    if (currentPath === targetPath && url.search === location.search) {
       e.preventDefault();
       setMenu(false);
-      const t = url.hash !== '#top' ? document.querySelector(url.hash) : null;
+      const t = url.hash && url.hash !== '#top' ? document.querySelector(url.hash) : null;
       if (lenis) lenis.scrollTo(t || 0);
       else (t || document.body).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
       return;
@@ -149,48 +149,18 @@ function links() {
   addEventListener('pageshow', e => { if (e.persisted) { html.classList.remove('menu-open'); lenis?.start(); } });
 }
 
-/* ─── FOOTER GIGANTIC OUTLINED ─── */
-function bigFoot() {
-  const foot = document.querySelector('.foot');
-  if (!foot || foot.querySelector('.foot-big')) return;
-  const big = document.createElement('div');
-  big.className = 'foot-big';
-  big.setAttribute('aria-hidden', 'true');
-  big.innerHTML = 'Ali<span>Rizvi</span>';
-  foot.insertBefore(big, foot.firstChild);
-}
-
 function extendMagnetic() {
-  document.querySelectorAll('.lnk, .pn, .case-next').forEach(el => el.classList.add('mag'));
+  document.querySelectorAll('.lnk').forEach(el => el.classList.add('mag'));
 }
 
-/* ─── VELOCITY SKEW ───
-   Pe scroll rapid, titlurile se inclina usor pe Y (±2.5deg max).
-   Scris ca CSS var --skew pe <html>, aplicat in CSS pe titluri. */
-function velocitySkew() {
-  if (reduce) return;
-  let rawVel = 0;
-  let smooth = 0;
-  if (lenis) {
-    lenis.on('scroll', ({ velocity }) => { rawVel = velocity; });
-  } else {
-    // fallback fara Lenis
-    let lastY = scrollY;
-    addEventListener('scroll', () => {
-      const dy = scrollY - lastY; lastY = scrollY;
-      rawVel = dy;
-    }, { passive: true });
-  }
-  gsap.ticker.add(() => {
-    // decay exponential + smoothing
-    rawVel *= 0.85;
-    smooth += (rawVel - smooth) * 0.2;
-    const skew = Math.max(-2.5, Math.min(2.5, smooth * 0.035));
-    html.style.setProperty('--skew', skew.toFixed(2) + 'deg');
-    // intensitate pentru efecte secundare (ex. imagine blur)
-    html.style.setProperty('--vel', Math.min(1, Math.abs(smooth) * 0.01).toFixed(2));
+/* ─── TON BARA: textul barei se schimba (ink/bone) dupa sectiunea de sub ea ─── */
+export function tones() {
+  const set = v => html.setAttribute('data-bar', v);
+  document.querySelectorAll('[data-tone]:not([data-tone="work"])').forEach(el => {
+    ScrollTrigger.create({ trigger: el, start: 'top 40px', end: 'bottom 40px', onToggle: self => self.isActive && set(el.dataset.tone) });
   });
 }
+export const setBar = v => html.setAttribute('data-bar', v);
 
 /* ─── LOADER ─── */
 function intro() {
@@ -225,10 +195,9 @@ export function initShell() {
     gsap.ticker.add(t => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
   }
+  setBar(document.body.classList.contains('dark') ? 'dark' : 'light');
   paint(); reveal();
-  bigFoot();
   extendMagnetic();
-  velocitySkew();
   document.querySelectorAll('[data-year]').forEach(e => (e.textContent = new Date().getFullYear()));
   const clocks = [...document.querySelectorAll('[data-clock]')];
   if (clocks.length) {
@@ -238,5 +207,6 @@ export function initShell() {
   }
   cursor(); magnetic(); links();
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  if (!html.hasAttribute('data-home')) requestAnimationFrame(() => { tones(); ScrollTrigger.refresh(); });
   return intro();
 }

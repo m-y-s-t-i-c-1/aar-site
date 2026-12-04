@@ -18,7 +18,6 @@ const a = slug && await sanity(
 
 if (!a) {
   el.innerHTML = `
-    <span class="art-watermark" aria-hidden="true">404</span>
     <a class="back mono" href="insights.html">← Insights</a>
     <p class="eyebrow">Not found</p>
     <h1>This article does not exist<br><em>or is not published yet.</em></h1>
