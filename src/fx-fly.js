@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { gsap, ScrollTrigger } from './shell.js';
 
-const INK = '#12100e', BONE = '#e9e3d6', SIG = '#2b3cff', SADDLE = '#7a4526';
+const INK = '#12100e', BONE = '#e9e3d6', SIG = '#c41e2d', SADDLE = '#7a4526';
 
 function panelTexture(group, text, sub, tone, i) {
   const W = 1024, H = 640, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -48,7 +48,7 @@ export async function initFly(host, items, { reduce = false } = {}) {
   const lg = new THREE.BufferGeometry(), pts = [];
   for (let k = 0; k < 90; k++) { const a = Math.random() * Math.PI * 2, r = 3 + Math.random() * 5, z = -Math.random() * (N * SP + 10); pts.push(Math.cos(a) * r, Math.sin(a) * r, z, Math.cos(a) * r, Math.sin(a) * r, z - 1.6); }
   lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x2b3cff, transparent: true, opacity: .35 })));
+  scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0xc41e2d, transparent: true, opacity: .35 })));
 
   const size = () => { const r = host.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); };
   size(); addEventListener('resize', size);

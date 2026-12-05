@@ -1,7 +1,7 @@
 // Liquid reveal v3 (WebGL).
 // Cursorul/degetul deseneaza un trail moale intr-o masca mica (canvas 2D, decay pe cadru).
 // Shaderul pragul masca dupa un zgomot fbm (margine "lichida"), deplaseaza imaginea B dupa
-// gradientul mastii (refractie + split RGB) si adauga un rim portocaliu.
+// gradientul mastii (refractie + split RGB) si adauga un rim crimson.
 // A = portret (alb-negru, high-key), B = calarie (culoare).
 const VS = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
 const FS = `
@@ -26,7 +26,7 @@ void main(){
   vec2 o=vec2(gx,gy)*.42;
   vec3 b=vec3(texture2D(B,uv+o*1.08).r,texture2D(B,uv+o).g,texture2D(B,uv+o*.94).b);
   vec3 c=mix(ga,b,e);
-  c+=vec3(.17,.24,1.)*ring*.6;
+  c+=vec3(.77,.12,.18)*ring*.7;
   c+=(h(uv*900.+fract(t))-.5)*.04;
   gl_FragColor=vec4(c,1.);
 }`;
