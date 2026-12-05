@@ -180,8 +180,8 @@ main{display:block}
 .ev-n{font-style:normal;color:var(--sigl);margin-right:.7rem}
 
 /* projects: cylinder carousel */
-.pwrap{padding:0 var(--pad) clamp(4rem,10vh,7rem);overflow:hidden}
-.stage{--w:300px;--R:270px;perspective:1400px;height:430px;margin:1rem 0 2rem;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.pwrap{padding:0 var(--pad) clamp(4rem,10vh,7rem);overflow-x:clip;overflow-y:visible}
+.stage{--w:300px;--R:270px;perspective:1800px;height:440px;margin:4.5rem 0 5.5rem;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .cyl{position:relative;width:var(--w);height:100%;margin:0 auto;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
 .cyl.drag{transition:none}
 .pc{position:absolute;inset:0;transform:rotateY(calc(var(--i)*var(--a))) translateZ(var(--R));transform-style:preserve-3d}
@@ -307,7 +307,7 @@ body.contact .foot-hi{display:none}
   .case-sec,.case-tools{grid-template-columns:1fr}
   .case-hero{aspect-ratio:auto;min-height:20rem}
   .pd{grid-template-columns:1fr;margin-top:3rem}
-  .stage{--w:230px;height:340px;margin-bottom:2.4rem}
+  .stage{--w:230px;height:350px;margin:3.5rem 0 4.5rem}
   .cta-facts{grid-template-columns:1fr 1fr}
 }
 @media (hover:none){.cursor{display:none}}

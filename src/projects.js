@@ -3,7 +3,7 @@ import { PROJECTS, CATS, loadProjects, cached } from './content.js';
 
 initShell();
 const cyl = document.getElementById('cyl'), stage = document.getElementById('stage'), pn = document.getElementById('pn'), pd = document.getElementById('pd');
-let items = cached('projects') || PROJECTS, ang = 0, n = items.length, step = 90, sx = 0, sa = 0, down = false, moved = 0;
+let items = cached('projects') || PROJECTS, ang = 0, n = items.length, N = n, step = 90, sx = 0, sa = 0, down = false, moved = 0;
 
 const toSlug = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const slugOf = p => p.slug || toSlug(p.title);
@@ -12,11 +12,13 @@ const bigOf = p => p.metrics?.[0]?.value || p.tools?.[0]?.split(' ')[0] || '↗'
 const mod = (i, m) => ((i % m) + m) % m;
 
 function render() {
-  n = items.length; step = 360 / n;
+  n = items.length;
+  // cu putine proiecte cilindrul ar fi un cub (vecinii se vad doar pe muchie): repetam fetele pana avem min. 8 sloturi
+  N = n < 8 ? n * Math.ceil(8 / n) : n; step = 360 / N;
   const w = parseFloat(getComputedStyle(stage).getPropertyValue('--w')) || 300;
-  stage.style.setProperty('--R', Math.max(w * 0.9, (w * 1.1) / 2 / Math.tan(Math.PI / n)) + 'px');
+  stage.style.setProperty('--R', Math.max(w * 0.9, (w * 1.08) / 2 / Math.tan(Math.PI / N)) + 'px');
   cyl.style.setProperty('--a', step + 'deg');
-  cyl.innerHTML = items.map((p, i) => `<article class="pc t${i % 4}" style="--i:${i};--m:'${esc(bigOf(p)).replace(/'/g, '')}'"><div class="fl">
+  cyl.innerHTML = Array.from({ length: N }, (_, i) => [items[i % n], i]).map(([p, i]) => `<article class="pc t${i % 4}" style="--i:${i};--m:'${esc(bigOf(p)).replace(/'/g, '')}'"><div class="fl">
     <div class="ft"${real(p.img) ? ` style="background-image:linear-gradient(rgba(10,6,8,.45),rgba(10,6,8,.7)),url('${esc(p.img)}')"` : ''}><h3>${esc(p.title)}</h3><p>${esc(p.result || p.summary || '')}</p><em>${esc(CATS[p.cat] || p.cat || '')}</em></div>
     <div class="bk"><p>${esc(p.summary || p.brief || '')}</p></div></div></article>`).join('');
   go(cur(), true);
@@ -24,7 +26,7 @@ function render() {
 const cur = () => Math.round(-ang / step);
 function go(i, quiet) {
   ang = -i * step; cyl.style.transform = `rotateY(${ang}deg)`;
-  const k = mod(i, n); pn.textContent = `${k + 1} / ${n}`;
+  const k = mod(i, N) % n; pn.textContent = `${k + 1} / ${n}`;
   const p = items[k], set = () => {
     document.getElementById('pt').textContent = p.title;
     document.getElementById('pl').textContent = p.role || CATS[p.cat] || '';
