@@ -476,3 +476,19 @@ html.fly-on .ins-about{position:absolute;width:1px;height:1px;overflow:hidden;cl
 .inter-l em{color:var(--sig);font-style:italic}
 html.inter-js .inter-l{position:absolute;inset:0;display:grid;place-items:center;margin:0;will-change:clip-path,transform}
 html:not(.inter-js) .inter{display:flex;flex-direction:column;gap:1rem;min-height:auto}
+
+/* ─── Genie: cadre care se scurg dintr-un punct, ca o sticla, la scroll ─── */
+.gen{position:relative;height:100svh;background:var(--ink);color:var(--bone);overflow:hidden}
+.gen-t{position:absolute;left:0;right:0;top:50%;translate:0 -50%;text-align:center;font-size:clamp(5rem,22vw,26rem);line-height:.8;white-space:nowrap;-webkit-text-stroke:1px rgba(233,227,214,.28);color:transparent}
+.gen-t em{color:var(--sig);-webkit-text-stroke:0;font-style:italic}
+.gen-e{position:absolute;left:var(--pad);top:6.2rem;z-index:3}
+.gen-stage{position:absolute;inset:0;display:grid;place-items:end center;padding-bottom:clamp(4.5rem,10svh,6rem)}
+.gen-f{grid-area:1/1;width:min(34vw,30rem);aspect-ratio:3/4;position:relative;will-change:clip-path,transform}
+.gen-f:nth-child(odd){translate:-24vw 0}.gen-f:nth-child(even){translate:22vw 0}
+.gen-f>div{position:absolute;inset:0;background:center/cover}
+.gen-c{position:absolute;left:var(--pad);bottom:var(--pad);z-index:3;opacity:.8}
+.gen.static{height:auto;padding:7rem 0 5rem}
+.gen.static .gen-t{display:none}.gen.static .gen-e{position:static;padding:0 var(--pad) 2rem}
+.gen.static .gen-stage{position:static;display:flex;gap:1rem;overflow-x:auto;padding:0 var(--pad)}
+.gen.static .gen-f{translate:none;flex:none;width:min(70vw,20rem)}.gen.static .gen-c{display:none}
+@media (max-width:900px){.gen-t{font-size:17vw}.gen-f{width:min(72vw,22rem)}.gen-f:nth-child(odd),.gen-f:nth-child(even){translate:0 0}}

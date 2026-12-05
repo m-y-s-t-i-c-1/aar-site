@@ -139,3 +139,30 @@ loadProjects().then(list => { if (list) { build(list); ScrollTrigger.refresh(); 
   ScrollTrigger.sort();
   requestAnimationFrame(() => ScrollTrigger.refresh());
 })();
+
+
+/* ───────── GENIE: cadrele se scurg dintr-un punct (ca o sticla) si se strang la loc, scroll-scrub ───────── */
+(function genie() {
+  const sec = document.getElementById('gen');
+  if (!sec) return;
+  const fr = gsap.utils.toArray('.gen-f', sec), cap = document.getElementById('gcap');
+  const caps = ['GAI World — Boston', 'TechCrunch Founder Summit — Boston', 'Between sessions — Boston'];
+  if (reduce || fr.length < 2) { sec.classList.add('static'); return; }
+  // 6 puncte: stanga-sus, dreapta-sus, dreapta-mijloc, dreapta-jos, stanga-jos, stanga-mijloc
+  const P = a => `polygon(${a.map(([x, y]) => `${x}% ${y}%`).join(',')})`;
+  const dot = y => P([[47, y], [53, y], [53, y], [53, y], [47, y], [47, y]]);
+  const neck = P([[40, 0], [60, 0], [56, 52], [100, 100], [0, 100], [44, 52]]);
+  const full = P([[0, 0], [100, 0], [100, 50], [100, 100], [0, 100], [0, 50]]);
+  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top top', end: () => '+=' + fr.length * innerHeight * 0.9, pin: true, scrub: .5, anticipatePin: 1, invalidateOnRefresh: true } });
+  fr.forEach((f, i) => {
+    const t = i * 2.4, img = f.firstElementChild;
+    gsap.set(f, { clipPath: dot(100) });
+    tl.call(() => { cap.textContent = caps[i] || ''; }, null, t)
+      .fromTo(f, { clipPath: dot(100), skewX: 0 }, { clipPath: neck, skewX: i % 2 ? -7 : 7, duration: .8, ease: 'power2.in' }, t)
+      .fromTo(img, { scaleY: 1.35, yPercent: 14 }, { scaleY: 1, yPercent: 0, duration: 1.4, ease: 'power3.out' }, t)
+      .to(f, { clipPath: full, skewX: 0, duration: .7, ease: 'power3.out' }, t + .8)
+      .to({}, { duration: .5 })
+      .to(f, { clipPath: dot(0), skewX: i % 2 ? 6 : -6, duration: .9, ease: 'power2.inOut' }, t + 2);
+    tl.to(img, { scaleY: 1.3, yPercent: -12, duration: .9, ease: 'power2.inOut' }, t + 2);
+  });
+})();
