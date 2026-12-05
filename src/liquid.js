@@ -23,15 +23,15 @@ void main(){
   vec3 a=texture2D(A,uv).rgb;
   float l=pow(dot(a,vec3(.299,.587,.114)),1.1)*.97;
   vec3 ga=vec3(l)*vec3(1.,.985,.955);
-  vec2 o=vec2(gx,gy)*.42;
-  vec3 b=vec3(texture2D(B,uv+o*1.08).r,texture2D(B,uv+o).g,texture2D(B,uv+o*.94).b);
+  vec2 o=vec2(gx,gy)*.2;
+  vec3 b=vec3(texture2D(B,uv+o*1.035).r,texture2D(B,uv+o).g,texture2D(B,uv+o*.965).b);
   vec3 c=mix(ga,b,e);
-  c+=vec3(.77,.12,.18)*ring*.7;
+  c=mix(c,vec3(.77,.12,.18),ring*.62);
   c+=(h(uv*900.+fract(t))-.5)*.04;
   gl_FragColor=vec4(c,1.);
 }`;
 
-const MW = 300; // latimea mastii
+const MW = 480; // latimea mastii
 
 export function initLiquid(frame, cv, { base, reduce, coarse, events }) {
   const ev = events || frame;

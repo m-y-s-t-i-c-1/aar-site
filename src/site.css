@@ -106,8 +106,8 @@ html.loading .loader{display:flex}
 .hero{position:relative;height:100vh;height:100svh;min-height:34rem;overflow:hidden;background:var(--bone)}
 .hero-frame{position:absolute;inset:0;overflow:hidden;background:var(--stone)}
 .hero-frame canvas{display:block;width:100%;height:100%;touch-action:pan-y}
-.hero-tag{position:absolute;left:.9rem;bottom:.8rem;z-index:2;color:var(--bone);mix-blend-mode:difference;pointer-events:none}
-.hero-tag.r{left:auto;right:.9rem}
+.hero-tag{position:absolute;left:var(--pad);bottom:3.6rem;z-index:2;color:var(--bone);mix-blend-mode:difference;pointer-events:none}
+.hero-tag.r{left:auto;right:var(--pad)}
 .name{position:absolute;inset:0;z-index:3;pointer-events:none;color:#fff;mix-blend-mode:difference;font-size:min(28.5vw,47svh);line-height:.8}
 .name .m{position:absolute;display:block;overflow:hidden;padding:.05em .03em .02em;font-family:var(--disp);font-weight:400;letter-spacing:-.015em}
 .name .m>span{display:block}
