@@ -1,6 +1,8 @@
 import { gsap, ScrollTrigger, initShell, reduce, coarse, BASE } from './shell.js';
 import { initLiquid } from './liquid.js';
 import { initDissolve } from './dissolve.js';
+import { initFly } from './fly.js';
+import { initGenie } from './genie.js';
 
 const ready = initShell();
 
@@ -32,3 +34,8 @@ if (about && !reduce) {
   ScrollTrigger.create({ trigger: about, start: 'top 85%', end: 'bottom 30%', onUpdate: self => about.style.setProperty('--p', (self.progress * 135 - 15).toFixed(1) + '%') });
   about.style.setProperty('--p', '-15%');
 }
+
+/* ───────── 3) Zbor prin evenimente + proiecte care ies "genie" ───────── */
+initFly(document.getElementById('fly'), { reduce });
+initGenie(document.querySelectorAll('.gn'), { reduce });
+ScrollTrigger.refresh();

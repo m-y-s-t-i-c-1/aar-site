@@ -99,11 +99,6 @@ html.loading .loader{display:flex}
 .name{font:500 clamp(4rem,15.5vw,16rem)/.9 var(--disp);letter-spacing:-.06em;overflow:hidden;padding-bottom:.07em;margin-left:-.03em}
 .name .m,.name .m>span{display:block}
 .tag{font:400 1.1rem/1.4 var(--serif);max-width:19rem;margin-bottom:.7rem}
-.mq{overflow:hidden;border-block:1px solid var(--line);padding:1.6rem 0;white-space:nowrap;background:var(--bg)}
-.mq div{display:inline-block;animation:mq 34s linear infinite}
-.mq span{display:inline-block;margin-right:4rem;font:500 clamp(3rem,9vw,8rem)/1 var(--disp);letter-spacing:-.06em}
-.mq span:nth-child(even){color:transparent;-webkit-text-stroke:1px var(--fg)}
-@keyframes mq{to{transform:translateX(-50%)}}
 .about-w{padding:clamp(6rem,16vh,10rem) var(--pad)}
 .about{--p:130%;max-width:62rem;font:400 clamp(1.9rem,5.2vw,4.2rem)/1.12 var(--disp);letter-spacing:-.04em;background:linear-gradient(180deg,var(--fg) calc(var(--p) - 12%),var(--mute) calc(var(--p) + 12%));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 
@@ -116,8 +111,6 @@ html.loading .loader{display:flex}
 .ct a b{font-weight:inherit}
 .ct a span{font:italic 400 1.1rem/1.2 var(--serif);letter-spacing:0;opacity:.75}
 .links{padding:0 var(--pad) clamp(4rem,10vh,7rem)}
-
-/* genie */
 
 /* ═════════ INNER PAGES ═════════ */
 main{display:block}
@@ -285,7 +278,6 @@ body.contact .foot-hi{display:none}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
   html.js [data-reveal]{clip-path:none;transform:none}
-  .mq div{animation:none}
 }
 
 /* hero: dezintegrare portret */
@@ -293,3 +285,40 @@ body.contact .foot-hi{display:none}
 
 /* grain: textura fina, scoate aspectul plat de template */
 body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ═════════ HOME: zbor 3D prin evenimente (referinta Shopify Editions) ═════════ */
+.fly{background:var(--ink);color:var(--bone);--mute:#a0958f}
+.fly-view{padding:clamp(5rem,12vh,8rem) var(--pad)}
+.fly-intro h2{font:500 clamp(3rem,9vw,8.5rem)/.92 var(--disp);letter-spacing:-.055em;max-width:8em}
+.fly-intro p{margin-top:1.2rem;color:var(--mute);font-style:italic}
+.fly-world{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:2rem 1.2rem;margin:3rem 0}
+.fly-shot img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+.fly-shot figcaption{display:grid;gap:.15rem;padding-top:.7rem}
+.fly-shot b{font:500 1.25rem/1.15 var(--disp);letter-spacing:-.025em}
+.fly-shot span{color:var(--mute);font:italic 400 1rem/1.3 var(--serif)}
+.fly-out{display:inline-block;font:500 1rem/1 var(--disp);border:1px solid currentColor;border-radius:99px;padding:.85rem 1.4rem}
+.fly-out:hover{background:var(--bone);color:var(--ink)}
+
+.fly.on{height:620vh;height:620svh}
+.fly.on .fly-view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding:0;perspective:1400px}
+.fly.on .fly-intro{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:var(--pad);pointer-events:none}
+.fly.on .fly-world{position:absolute;inset:0;display:block;margin:0;transform-style:preserve-3d;pointer-events:none}
+.fly.on .fly-shot{position:absolute;left:50%;top:50%;width:min(26rem,68vw,50svh);will-change:transform,opacity;visibility:hidden}
+.fly.on .fly-shot img{box-shadow:0 2rem 6rem rgba(0,0,0,.55)}
+.fly.on .fly-shot figcaption{opacity:var(--cap,0)}
+.fly.on .fly-out{position:absolute;left:50%;bottom:calc(2rem + env(safe-area-inset-bottom,0px));translate:-50% 0;white-space:nowrap;background:var(--ink)}
+.fly.on .fly-out:hover{background:var(--bone)}
+
+/* ═════════ HOME: genie scroll (referinta Synchronized Studio) ═════════ */
+.work{padding:clamp(6rem,16vh,10rem) var(--pad)}
+.work h2{font:500 clamp(2.8rem,8vw,7rem)/.95 var(--disp);letter-spacing:-.055em;margin-bottom:clamp(2.5rem,7vh,4.5rem)}
+.work-list{display:grid;gap:clamp(1rem,3vh,2rem)}
+.gn{display:block;outline-offset:6px}
+.gn-body{display:grid;grid-template-columns:1fr auto;align-content:space-between;gap:.6rem 2rem;min-height:clamp(17rem,48vh,28rem);padding:clamp(1.5rem,4vw,3.5rem);color:var(--bone);will-change:clip-path,transform}
+.g0 .gn-body{background:var(--sig)}
+.g1 .gn-body{background:var(--ink)}
+.g2 .gn-body{background:#d9cdbd;color:var(--ink)}
+.gn b{grid-column:1/-1;font:500 clamp(5rem,19vw,17rem)/.85 var(--disp);letter-spacing:-.065em}
+.gn-l{align-self:end;font:italic 400 clamp(1.25rem,2.4vw,1.9rem)/1.25 var(--serif);max-width:18em}
+.gn-t{align-self:end;font:500 clamp(1.3rem,2.6vw,2.2rem)/1 var(--disp);letter-spacing:-.035em;border-bottom:2px solid currentColor;padding-bottom:.3rem}
+@media (max-width:700px){.gn-body{grid-template-columns:1fr;min-height:16rem}.gn-t{justify-self:start}}
