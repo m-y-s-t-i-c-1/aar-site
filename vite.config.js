@@ -45,8 +45,9 @@ const navHtml = file => {
   const skip = file === 'index.html' ? '#top' : '#main';
   const cur = file === 'insight.html' ? 'insights.html' : file === 'project.html' ? 'projects.html' : file;
   const big = LINKS.map(([n, label, href, page]) => `<a href="${href}"${page === cur ? ' aria-current="page"' : ''}><i>${n}</i>${roll(label)}</a>`).join('');
+  const inline = LINKS.map(([n, label, href, page]) => `<a href="${href}"${page === cur ? ' aria-current="page"' : ''}>${roll(label)}</a>`).join('');
   return `<a class="skip" href="${skip}">Skip to content</a>
-<header class="bar"><a class="logo" href="./" aria-label="Ali Rizvi, home">Ali Rizvi</a><p class="bar-mid mono" aria-hidden="true">Boston <b data-clock>--:--</b></p><button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span class="bt"><span>Menu</span><span aria-hidden="true">Close</span></span><span class="bl" aria-hidden="true"><i></i><i></i></span></button></header>
+<header class="bar"><a class="logo" href="./" aria-label="Ali Rizvi, home">Ali Rizvi</a><p class="bar-mid mono" aria-hidden="true">Boston <b data-clock>--:--</b></p><nav class="bar-nav" aria-label="Main">${inline}</nav><button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span class="bt"><span>Menu</span><span aria-hidden="true">Close</span></span><span class="bl" aria-hidden="true"><i></i><i></i></span></button></header>
 <div class="menu" id="menu"><nav aria-label="Menu">${big}</nav><div class="menu-foot mono"><span>Boston, MA</span><a href="https://www.linkedin.com/in/aliiirizvi" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/alliiey" target="_blank" rel="noopener">Instagram</a></div></div>`;
 };
 

@@ -492,3 +492,13 @@ html:not(.inter-js) .inter{display:flex;flex-direction:column;gap:1rem;min-heigh
 .gen.static .gen-stage{position:static;display:flex;gap:1rem;overflow-x:auto;padding:0 var(--pad)}
 .gen.static .gen-f{translate:none;flex:none;width:min(70vw,20rem)}.gen.static .gen-c{display:none}
 @media (max-width:900px){.gen-t{font-size:17vw}.gen-f{width:min(72vw,22rem)}.gen-f:nth-child(odd),.gen-f:nth-child(even){translate:0 0}}
+
+/* ─── Navbar simplu pe ecrane mari (hamburger doar pe tableta/mobil) ─── */
+.bar-nav{display:none}
+@media (min-width:901px){
+  .bar{padding-block:1.25rem}
+  .bar-nav{display:flex;justify-self:end;gap:clamp(1.4rem,2.6vw,3rem);font:500 .74rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+  .bar-nav a{position:relative;padding-block:.35rem}
+  .bar-nav a[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:-.1rem;height:1.5px;background:currentColor}
+  .burger,.menu{display:none}
+}
