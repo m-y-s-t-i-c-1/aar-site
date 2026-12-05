@@ -1,7 +1,9 @@
-import { initShell, esc } from './shell.js';
+import { initShell, esc, reduce } from './shell.js';
+import { initGenie } from './genie.js';
 import { PROJECTS, CATS, loadProjects, cached } from './content.js';
 
 initShell();
+initGenie(document.querySelectorAll('.gn'), { reduce });
 const cyl = document.getElementById('cyl'), stage = document.getElementById('stage'), pn = document.getElementById('pn'), pd = document.getElementById('pd');
 let vel = 0, lx = 0, lt = 0;
 let items = cached('projects') || PROJECTS, ang = 0, n = items.length, N = n, step = 90, sx = 0, sa = 0, down = false, moved = 0;

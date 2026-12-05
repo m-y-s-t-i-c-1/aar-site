@@ -8,7 +8,7 @@ Dev: `npm install` apoi `npm run dev`. Build: `npm run build`.
 - `src/shell.js`: scroll lin (Lenis), cursor custom, tranzitii intre pagini, meniu mobil, ceas Boston, reveal.
 - `src/content.js`: continutul implicit (din CV) + interogari Sanity. Pagina se randeaza imediat cu cel implicit, Sanity il inlocuieste cand raspunde.
 - `src/liquid.js`: liquid reveal WebGL (hero).
-- Design: Bricolage Grotesque + Newsreader (self-hosted, @fontsource-variable), bone / near-black / crimson. Efecte: liquid reveal + dezintegrare portret in particule la scroll (home, `src/dissolve.js`), zbor 3D prin pozele de la evenimente (`src/fly.js`), genie scroll pe proiecte (`src/genie.js`), clip-path reveal (toate paginile), carusel cilindric cu inertie, tilt si flip (Projects), tunel hyperspace (Contact), grain fin, preloader + cortina de tranzitie.
+- Design: Bricolage Grotesque + Newsreader (self-hosted, @fontsource-variable), o singura familie, gri rece / negru / cobalt. Efecte: liquid reveal + dezintegrare portret in particule la scroll (home, `src/dissolve.js`), zbor 3D prin pozele de la evenimente (Insights, `src/fly.js`), genie scroll (Projects, `src/genie.js`), clip-path reveal (toate paginile), carusel cilindric cu inertie, tilt si flip (Projects), tunel hyperspace (Contact), grain fin, preloader + cortina de tranzitie.
 - Insights: `NOTES` din `src/content.js` (note de la evenimente); articolele din Sanity apar deasupra.
 
 ## Poze (public/img/)

@@ -1,6 +1,4 @@
 import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource-variable/newsreader";
-import "@fontsource-variable/newsreader/wght-italic.css";
 // Comun tuturor paginilor (v3): scroll lin (Lenis), cursor, meniu overlay, ceas Boston,
 // reveal la scroll, butoane magnetice, ton de bara (light/dark) dupa sectiune, loader.
 import gsap from 'gsap';
@@ -61,27 +59,6 @@ export function glow(el) {
     x += (tx - x) * 0.07; y += (ty - y) * 0.07;
     el.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); el.style.setProperty('--my', (y * 100).toFixed(1) + '%');
   });
-}
-
-function cursor() {
-  if (!fine || reduce) return;
-  html.classList.add('has-cursor');
-  const c = document.createElement('div');
-  c.className = 'cursor'; c.setAttribute('aria-hidden', 'true');
-  c.innerHTML = '<i class="dot"></i><i class="ring"><span class="lbl"></span></i>';
-  document.body.append(c);
-  const dot = c.querySelector('.dot'), ring = c.querySelector('.ring'), lbl = c.querySelector('.lbl');
-  const dx = gsap.quickTo(dot, 'x', { duration: 0.08 }), dy = gsap.quickTo(dot, 'y', { duration: 0.08 });
-  const rx = gsap.quickTo(ring, 'x', { duration: 0.45, ease: 'power3' }), ry = gsap.quickTo(ring, 'y', { duration: 0.45, ease: 'power3' });
-  addEventListener('pointermove', e => { dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY); }, { passive: true });
-  document.addEventListener('pointerover', e => {
-    const t = e.target.closest?.('[data-cursor],a,button');
-    c.classList.toggle('hot', !!t);
-    const l = t?.dataset?.cursor;
-    c.classList.toggle('lab', !!l); lbl.textContent = l || '';
-  });
-  document.addEventListener('pointerleave', () => c.classList.add('gone'));
-  document.addEventListener('pointerenter', () => c.classList.remove('gone'));
 }
 
 function magnetic() {
@@ -184,14 +161,14 @@ function tunnel() {
     boost += (tb - boost) * 0.06;
     const v = Math.abs(getLenis()?.velocity || 0);
     sp += ((p * p * 0.02 * boost + Math.min(v, 30) * 0.0006) - sp) * 0.1;
-    g.fillStyle = 'rgba(19,14,16,.3)'; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(12,13,16,.3)'; g.fillRect(0, 0, W, H);
     const cx = W / 2, cy = H * 0.46, maxR = Math.hypot(W, H) / 2;
     g.lineCap = 'round';
     for (const s of st) {
       const z0 = s.z; s.z -= sp * s.s; if (s.z <= 0.02) { s.z = 1; s.a = Math.random() * Math.PI * 2; }
       const r0 = (1 / (z0 + 0.05)) * 0.02 * maxR * 3, r1 = (1 / (s.z + 0.05)) * 0.02 * maxR * 3;
       const c = Math.cos(s.a), si = Math.sin(s.a), al = (0.15 + (1 - s.z) * 0.85) * Math.min(1, p * 1.4);
-      g.strokeStyle = s.hot ? `rgba(228,87,95,${al})` : `rgba(240,233,224,${al * 0.8})`;
+      g.strokeStyle = s.hot ? `rgba(147,168,255,${al})` : `rgba(238,240,240,${al * 0.8})`;
       g.lineWidth = (0.6 + (1 - s.z) * 2) * (W / 1400 + 0.4);
       g.beginPath(); g.moveTo(cx + c * r0, cy + si * r0); g.lineTo(cx + c * r1, cy + si * r1); g.stroke();
     }
@@ -267,7 +244,7 @@ export function initShell() {
     const tick = () => clocks.forEach(c => (c.textContent = f.format(new Date())));
     tick(); setInterval(tick, 20000);
   }
-  cursor(); magnetic(); links(); tunnel(); pageCurtain();
+  magnetic(); links(); tunnel(); pageCurtain();
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
   if (!html.hasAttribute('data-home')) requestAnimationFrame(() => { tones(); ScrollTrigger.refresh(); });
   return intro();

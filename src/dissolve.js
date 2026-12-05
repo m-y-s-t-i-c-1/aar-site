@@ -25,7 +25,7 @@ export function initDissolve(hero, frame, { base, reduce, coarse, gsap, ScrollTr
     // varianta gri-calda neteda (aceeasi formula ca in shader), desenata ca baza; celulele plecate se sterg din ea
     for (let i = 0; i < d.length; i += 4) {
       const l = Math.pow((.299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]) / 255, 1.1) * .97 * 255;
-      d[i] = l; d[i + 1] = l * .985; d[i + 2] = l * .955; d[i + 3] = 255;
+      d[i] = l; d[i + 1] = l * 1.015; d[i + 2] = l * 1.03; d[i] = l * .97; d[i + 3] = 255;
     }
     gray = document.createElement('canvas'); gray.width = W; gray.height = H;
     gray.getContext('2d').putImageData(id, 0, 0);
@@ -33,7 +33,7 @@ export function initDissolve(hero, frame, { base, reduce, coarse, gsap, ScrollTr
       const i = ((y + (S >> 1)) * W + x + (S >> 1)) * 4, v = d[i] | 0;
       // val de dezintegrare: pleaca de sus-dreapta spre stanga-jos
       const diag = (1 - x / W) * .6 + (y / H) * .4;
-      P.push({ x, y, c: `rgb(${v},${(v * .985) | 0},${(v * .955) | 0})`, dl: diag * .72 + rnd() * .07, vx: .25 + rnd() * .75, vy: -(rnd() * .9 + .1), s: rnd() });
+      P.push({ x, y, c: `rgb(${v},${d[i + 1]},${d[i + 2]})`, dl: diag * .72 + rnd() * .07, vx: .25 + rnd() * .75, vy: -(rnd() * .9 + .1), s: rnd() });
     }
     ready = true; draw();
   }

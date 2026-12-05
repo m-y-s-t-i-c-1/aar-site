@@ -10,7 +10,7 @@ export const PROJECTS = [
     role: 'Growth and Marketing Intern, 2026',
     result: 'Platform growth from 150 to 2,000+ users',
     summary: 'Market research, customer segmentation and onboarding analysis that supported platform growth from 150 to 2,000+ users.',
-    tools: ['Market research', 'User feedback analysis'], color1: '#7a1220', color2: '#1b0c0e', img: 'img/gift-card-guard.svg',
+    tools: ['Market research', 'User feedback analysis'], color1: '#2038c8', color2: '#0b0f24', img: 'img/gift-card-guard.svg',
     brief: 'Support platform growth through market research, onboarding analysis and messaging tests.',
     approach: [
       'Conducted market research and customer segmentation',
@@ -25,7 +25,7 @@ export const PROJECTS = [
     role: 'B2B Marketing and Communication Intern, 2025',
     result: '80+ qualified partnership leads across Greater Boston',
     summary: 'Targeted outreach with Apollo.io and grassroots marketing across three metropolitan regions to validate demand and support expansion into New York and Connecticut.',
-    tools: ['Apollo.io', 'B2B outreach'], color1: '#3a2a26', color2: '#120f0e', img: 'img/elite-home-fitness.svg',
+    tools: ['Apollo.io', 'B2B outreach'], color1: '#3d4752', color2: '#0d1014', img: 'img/elite-home-fitness.svg',
     brief: 'Generate B2B partnership leads in Greater Boston and support expansion into New York and Connecticut.',
     approach: [
       'Generated 80+ qualified B2B partnership leads across Greater Boston using Apollo.io and targeted outreach',
@@ -43,7 +43,7 @@ export const PROJECTS = [
     role: 'Digital product launch and growth',
     result: 'Scaled to 4,100+ users',
     summary: 'Launched and scaled a consumer digital product by iterating on user feedback, engagement patterns, and feature adoption.',
-    tools: ['Luau', 'Google Analytics', 'User feedback analysis'], color1: '#b3162a', color2: '#2a0e13', img: 'img/zeushood.svg',
+    tools: ['Luau', 'Google Analytics', 'User feedback analysis'], color1: '#5b3426', color2: '#140b08', img: 'img/zeushood.svg',
     brief: 'Launch and scale a consumer digital product.',
     approach: [
       'Iterated on user feedback, engagement patterns and feature adoption',
@@ -57,7 +57,7 @@ export const PROJECTS = [
     role: 'Advisors & Consulting Services Job Simulation',
     result: 'Forage job simulation',
     summary: 'Analyzed retail promotion performance data and designed a sustainability-aligned optimization strategy to improve in-store promotional effectiveness.',
-    tools: ['Excel', 'Data analysis'], color1: '#5a1a14', color2: '#160c0a', img: 'img/mastercard.svg',
+    tools: ['Excel', 'Data analysis'], color1: '#26282e', color2: '#0c0d10', img: 'img/mastercard.svg',
     brief: 'Advisors & Consulting Services Job Simulation on Forage.',
     approach: [
       'Analyzed retail promotion performance data',

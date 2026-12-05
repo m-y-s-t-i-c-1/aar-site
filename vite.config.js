@@ -22,7 +22,7 @@ const SPEC = JSON.stringify({
 });
 
 const BOOT = `<style>
-html{background:#efe9df}
+html{background:#e8eaea}
 @view-transition{navigation:auto}
 ::view-transition-old(root){animation:vt-out .85s cubic-bezier(.76,0,.24,1) both}
 ::view-transition-new(root){animation:vt-in .85s cubic-bezier(.76,0,.24,1) both;z-index:2}
@@ -34,7 +34,7 @@ html{background:#efe9df}
 }
 </style>
 <script type="speculationrules">${SPEC}</script>
-<script>(function(){var d=document.documentElement;d.classList.add('js');try{var s=sessionStorage;if(d.hasAttribute('data-home')&&!s.getItem('aar-seen')){d.classList.add('loading');s.setItem('aar-seen','1')}}catch(e){}setTimeout(function(){d.classList.remove('loading')},6000)})()</script>`;
+<script>(function(){var d=document.documentElement;d.classList.add('js');})()</script>`;
 
 const roll = t => `<span class="roll"><span>${t}</span><span aria-hidden="true">${t}</span></span>`;
 
@@ -48,7 +48,7 @@ const navHtml = file => {
 <div class="menu" id="menu"><nav aria-label="Menu">${big}</nav><div class="menu-foot mono"><span>Boston, MA</span><a href="https://www.linkedin.com/in/aliiirizvi" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/alliiey" target="_blank" rel="noopener">Instagram</a></div></div>`;
 };
 
-const FOOT = `<footer class="foot" data-tone="dark"><a class="foot-hi" href="contact.html" data-cursor="Say hi"><span class="mono">Have a project in mind?</span><span class="foot-big">Say hello<i aria-hidden="true">↗</i></span></a><div class="foot-row mono"><span>© <span data-year>2026</span> Ali Rizvi</span><span>Boston, MA — <b data-clock>--:--</b></span><span class="foot-soc"><a href="https://www.linkedin.com/in/aliiirizvi" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/alliiey" target="_blank" rel="noopener">Instagram</a></span><a href="#top" data-top>Back to top ↑</a></div></footer>`;
+const FOOT = `<footer class="foot" data-tone="dark"><a class="foot-hi" href="contact.html" data-cursor="Say hi"><span class="foot-big">Say hello<i aria-hidden="true">↗</i></span></a><div class="foot-row mono"><span>© <span data-year>2026</span> Ali Rizvi</span><span>Boston, MA — <b data-clock>--:--</b></span><span class="foot-soc"><a href="https://www.linkedin.com/in/aliiirizvi" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/alliiey" target="_blank" rel="noopener">Instagram</a></span><a href="#top" data-top>Back to top ↑</a></div></footer>`;
 
 const seo = () => ({
   name: 'seo',

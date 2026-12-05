@@ -25,9 +25,8 @@ if (!p) {
 
   el.innerHTML = `
     <a class="back mono" href="projects.html">← All projects</a>
-    <p class="eyebrow"><i>◆</i> ${esc(cat)}</p>
     <h1 class="case-h">${esc(p.title)}</h1>
-    <p class="case-meta mono">${[p.role, p.result].filter(Boolean).map(esc).join(' <span aria-hidden="true">·</span> ')}</p>
+    <p class="case-meta mono">${[cat, p.role].filter(Boolean).map(esc).join('<br>')}</p>
 
     <div class="case-hero t${Math.max(0, (list.findIndex(x => slugOf(x) === slug))) % 4}" data-reveal>
       ${/^https?:\/\//i.test(p.img || '') ? `<div class="case-hero-img" role="img" aria-label="${esc(p.alt || p.title)}" data-img="${esc(p.img)}"></div>` : ''}
@@ -35,22 +34,22 @@ if (!p) {
     </div>
 
     ${p.brief ? `<section class="case-sec" data-reveal>
-      <p class="eyebrow">Brief</p>
+      <h2 class="case-k">Brief</h2>
       <p class="case-lede">${esc(p.brief)}</p>
     </section>` : ''}
 
     ${steps ? `<section class="case-sec" data-reveal>
-      <p class="eyebrow">Approach</p>
+      <h2 class="case-k">Approach</h2>
       <ol class="case-steps">${steps}</ol>
     </section>` : ''}
 
     ${p.outcome ? `<section class="case-sec case-result-sec" data-reveal>
-      <p class="eyebrow">Outcome</p>
+      <h2 class="case-k">Outcome</h2>
       <p class="case-result">${esc(p.outcome)}</p>
     </section>` : ''}
 
     ${tools ? `<aside class="case-tools" data-reveal>
-      <p class="eyebrow">Tools</p>
+      <h2 class="case-k">Tools</h2>
       <ul class="pills">${tools}</ul>
     </aside>` : ''}
 

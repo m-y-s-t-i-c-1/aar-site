@@ -1,8 +1,10 @@
-import { initShell, reveal, esc } from './shell.js';
+import { initShell, reveal, esc, reduce } from './shell.js';
+import { initFly } from './fly.js';
 import { sanity, fmtDate } from './data.js';
 import { NOTES, cached, remember } from './content.js';
 
 initShell();
+initFly(document.getElementById('fly'), { reduce });
 const more = document.getElementById('ins-more'), list = document.getElementById('ins-list');
 
 list.innerHTML = NOTES.map(n => `<article class="irow" data-reveal><small class="xdate">${esc(n.date)}<br>${esc(n.place)}</small>

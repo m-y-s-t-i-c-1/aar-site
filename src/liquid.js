@@ -22,11 +22,11 @@ void main(){
   float ring=smoothstep(.34,.47,mw)*(1.-smoothstep(.5,.62,mw));
   vec3 a=texture2D(A,uv).rgb;
   float l=pow(dot(a,vec3(.299,.587,.114)),1.1)*.97;
-  vec3 ga=vec3(l)*vec3(1.,.985,.955);
+  vec3 ga=vec3(l)*vec3(.97,.985,1.);
   vec2 o=vec2(gx,gy)*.2;
   vec3 b=vec3(texture2D(B,uv+o*1.035).r,texture2D(B,uv+o).g,texture2D(B,uv+o*.965).b);
   vec3 c=mix(ga,b,e);
-  c=mix(c,vec3(.77,.12,.18),ring*.62);
+  c=mix(c,vec3(.13,.22,.78),ring*.62);
   c+=(h(uv*900.+fract(t))-.5)*.04;
   gl_FragColor=vec4(c,1.);
 }`;
@@ -113,7 +113,7 @@ export function initLiquid(frame, cv, { base, reduce, coarse, events }) {
   function draw(now) {
     if (dirty) {
       paint(la, im.a, '#3a3632', '#14110f', .08);
-      paint(lb, im.b, '#c4202e', '#2a0b10', .2);
+      paint(lb, im.b, '#2038c8', '#0b0f24', .2);
       up(0, la); up(1, lb); dirty = false;
     }
     const t = now / 1000;
