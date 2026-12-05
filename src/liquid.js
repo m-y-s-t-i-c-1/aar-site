@@ -71,7 +71,7 @@ export function initLiquid(frame, cv, { base, reduce, coarse, events }) {
 
   const grab = (cx, cy) => {
     const r = frame.getBoundingClientRect();
-    pt.tx = (cx - r.left) / r.width; pt.ty = (cy - r.top) / r.height;
+    pt.tx = Math.max(0, Math.min(1, (cx - r.left) / r.width)); pt.ty = Math.max(0, Math.min(1, (cy - r.top) / r.height));
     lastInput = performance.now(); started = true;
   };
   ev.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') grab(e.clientX, e.clientY); }, { passive: true });

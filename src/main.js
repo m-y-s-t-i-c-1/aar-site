@@ -32,6 +32,24 @@ if (!reduce) {
   gsap.to('#hero-frame', { yPercent: -7, scale: 1.05, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
 }
 
+/* ───────── interludiu: Growth / Strategy / & AI, dezvaluite succesiv la scroll ───────── */
+(function interlude() {
+  const sec = document.getElementById('inter');
+  if (!sec || reduce) return;
+  const ls = gsap.utils.toArray('.inter-l', sec);
+  html.classList.add('inter-js');
+  gsap.set(ls, { clipPath: 'inset(100% 0 0 0)', yPercent: 24, scale: .86 });
+  const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: '+=260%', scrub: .5, pin: true, anticipatePin: 1, refreshPriority: 10 } });
+  ls.forEach((l, i) => {
+    tl.to(l, { clipPath: 'inset(0% 0 0 0)', yPercent: 0, scale: 1, duration: 1, ease: 'power2.out' });
+    if (i < ls.length - 1) tl.to(l, { clipPath: 'inset(0 0 100% 0)', yPercent: -20, scale: 1.06, duration: .7, ease: 'power2.in' }, '+=.25');
+  });
+  tl.to({}, { duration: .35 });
+  ScrollTrigger.sort();
+  requestAnimationFrame(() => ScrollTrigger.refresh());
+})();
+
+
 /* ───────── GENIE: cadrele se scurg dintr-un punct (ca o sticla) si se strang la loc, scroll-scrub ───────── */
 (function genie() {
   const sec = document.getElementById('gen');
