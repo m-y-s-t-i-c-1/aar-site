@@ -1,5 +1,8 @@
-// Comun tuturor paginilor (v7 "Pit Wall"): scroll lin (Lenis), cursor patrat, ceas Boston,
-// reveal la scroll, luminile de start (loader), tunel hyperspace in footer, cortina de tranzitie.
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/newsreader";
+import "@fontsource-variable/newsreader/wght-italic.css";
+// Comun tuturor paginilor (v3): scroll lin (Lenis), cursor, meniu overlay, ceas Boston,
+// reveal la scroll, butoane magnetice, ton de bara (light/dark) dupa sectiune, loader.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -17,8 +20,8 @@ const html = document.documentElement;
 let lenis = null;
 export const getLenis = () => lenis;
 
-/* Imagini: gradient fallback → imagine incarcata async */
-const GRAD = 'linear-gradient(135deg,var(--g2,#135a42),var(--g0,#04201a))';
+/* Imagini: gradient fallback → imagine incarcata async (nu crapa daca lipseste) */
+const GRAD = 'linear-gradient(135deg,var(--c1,#3a3530),var(--c2,#141210))';
 export function setBg(el, src) {
   if (!src) { el.style.backgroundImage = GRAD; return; }
   const u = /^(https?:)?\/\//.test(src) ? src : BASE + src.replace(/^\//, '');
@@ -27,15 +30,18 @@ export function setBg(el, src) {
   el.style.backgroundPosition = 'center';
   const img = new Image();
   img.onload = () => { el.style.backgroundImage = `url("${u}"), ${GRAD}`; };
+  img.onerror = () => {};
   img.src = u;
 }
 export const paint = (root = document) => root.querySelectorAll('[data-img]').forEach(el => setBg(el, el.dataset.img));
 
-/* Reveal + etichete de cursor automate */
+/* Reveal + cursor labels auto */
 let io;
 export function reveal(root = document) {
-  const lab = (sel, t) => root.querySelectorAll(`${sel}:not([data-cursor])`).forEach(el => (el.dataset.cursor = t));
-  lab('.row', 'Open'); lab('.tile', 'Flip'); lab('.icard', 'Read'); lab('.ins-more a', 'Read'); lab('.case-next', 'Back'); lab('.ev-cyl', 'Drag');
+  root.querySelectorAll('.irow[href]:not([data-cursor]),.ins-more a:not([data-cursor])').forEach(el => (el.dataset.cursor = 'Read'));
+  root.querySelectorAll('.case-next:not([data-cursor])').forEach(el => (el.dataset.cursor = 'Back'));
+  root.querySelectorAll('.ev-cyl:not([data-cursor])').forEach(el => (el.dataset.cursor = 'Drag'));
+
   const els = root.querySelectorAll('[data-reveal]:not(.in)');
   if (reduce || !('IntersectionObserver' in window)) return els.forEach(e => e.classList.add('in'));
   io ||= new IntersectionObserver(es => es.forEach(e => {
@@ -44,10 +50,18 @@ export function reveal(root = document) {
   els.forEach(e => io.observe(e));
 }
 
-/* compat: paginile vechi apelau glow()/tones()/setBar() */
-export const glow = () => {};
-export const tones = () => {};
-export const setBar = () => {};
+/* pata rosie care urmareste cursorul */
+export function glow(el) {
+  if (!el || !fine || reduce) return;
+  let tx = 0.4, ty = 0.45, x = tx, y = ty, on = false;
+  el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height; });
+  new IntersectionObserver(([e]) => (on = e.isIntersecting)).observe(el);
+  gsap.ticker.add(() => {
+    if (!on) return;
+    x += (tx - x) * 0.07; y += (ty - y) * 0.07;
+    el.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); el.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+  });
+}
 
 function cursor() {
   if (!fine || reduce) return;
@@ -57,8 +71,8 @@ function cursor() {
   c.innerHTML = '<i class="dot"></i><i class="ring"><span class="lbl"></span></i>';
   document.body.append(c);
   const dot = c.querySelector('.dot'), ring = c.querySelector('.ring'), lbl = c.querySelector('.lbl');
-  const dx = gsap.quickTo(dot, 'x', { duration: 0.06 }), dy = gsap.quickTo(dot, 'y', { duration: 0.06 });
-  const rx = gsap.quickTo(ring, 'x', { duration: 0.3, ease: 'power3' }), ry = gsap.quickTo(ring, 'y', { duration: 0.3, ease: 'power3' });
+  const dx = gsap.quickTo(dot, 'x', { duration: 0.08 }), dy = gsap.quickTo(dot, 'y', { duration: 0.08 });
+  const rx = gsap.quickTo(ring, 'x', { duration: 0.45, ease: 'power3' }), ry = gsap.quickTo(ring, 'y', { duration: 0.45, ease: 'power3' });
   addEventListener('pointermove', e => { dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY); }, { passive: true });
   document.addEventListener('pointerover', e => {
     const t = e.target.closest?.('[data-cursor],a,button');
@@ -70,21 +84,56 @@ function cursor() {
   document.addEventListener('pointerenter', () => c.classList.remove('gone'));
 }
 
-/* ─── NAVIGARE: ancore interne lin + prefetch ─── */
+function magnetic() {
+  if (!fine || reduce) return;
+  const items = [...document.querySelectorAll('.mag, .orb')];
+  if (!items.length) return;
+  addEventListener('pointermove', e => {
+    for (const el of items) {
+      if (el.hidden) continue;
+      const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const dx = e.clientX - cx, dy = e.clientY - cy, near = Math.hypot(dx, dy) < Math.max(r.width, r.height) * 0.75;
+      gsap.to(el, { x: near ? dx * 0.25 : 0, y: near ? dy * 0.35 : 0, duration: near ? 0.35 : 0.8, ease: near ? 'power3.out' : 'elastic.out(1,.4)', overwrite: 'auto' });
+    }
+  }, { passive: true });
+}
+
+/* ─── NAVIGARE + MENIU MOBIL ─── */
 function links() {
-  const norm = p => p.replace(/\/index\.html$/, '/').replace(/\/+$/, '') || '/';
+  const burger = document.querySelector('.burger');
+  const setMenu = open => {
+    html.classList.toggle('menu-open', open);
+    burger?.setAttribute('aria-expanded', open);
+    open ? lenis?.stop() : lenis?.start();
+  };
+  burger?.addEventListener('click', () => setMenu(!html.classList.contains('menu-open')));
+  addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+  const norm = p => {
+    let n = p.replace(/\/index\.html$/, '/').replace(/\/+$/, '');
+    return n || '/';
+  };
+
   document.addEventListener('click', e => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest('a[href]');
     if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
-    let url; try { url = new URL(a.href, location.href); } catch { return; }
+    let url;
+    try { url = new URL(a.href, location.href); } catch { return; }
     if (url.origin !== location.origin) return;
-    if (norm(location.pathname) === norm(url.pathname) && url.search === location.search) {
+    const currentPath = norm(location.pathname);
+    const targetPath = norm(url.pathname);
+    if (currentPath === targetPath && url.search === location.search) {
       e.preventDefault();
+      setMenu(false);
       const t = url.hash && url.hash !== '#top' ? document.querySelector(url.hash) : null;
-      if (lenis) lenis.scrollTo(t || 0); else (t || document.body).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      if (lenis) lenis.scrollTo(t || 0);
+      else (t || document.body).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      return;
     }
+    setMenu(false);
   });
+
   const warm = new Set();
   const prefetch = e => {
     const a = e.target.closest?.('a[href]');
@@ -96,43 +145,60 @@ function links() {
   };
   document.addEventListener('pointerover', prefetch);
   document.addEventListener('touchstart', prefetch, { passive: true });
+
+  addEventListener('pageshow', e => { if (e.persisted) { html.classList.remove('menu-open'); lenis?.start(); } });
 }
 
-/* ─── HYPERSPACE (referinta Josh Puckett): tunel de linii in footer ─── */
+function extendMagnetic() {
+  document.querySelectorAll('.lnk').forEach(el => el.classList.add('mag'));
+}
+
+/* ─── TON BARA: textul barei se schimba (ink/bone) dupa sectiunea de sub ea ─── */
+export function tones() {
+  const set = v => html.setAttribute('data-bar', v);
+  document.querySelectorAll('[data-tone]:not([data-tone="work"])').forEach(el => {
+    ScrollTrigger.create({ trigger: el, start: 'top 40px', end: 'bottom 40px', onToggle: self => self.isActive && set(el.dataset.tone) });
+  });
+}
+export const setBar = v => html.setAttribute('data-bar', v);
+
+
+/* ─── HYPERSPACE: tunel de linii (referinta Josh Puckett) in footer sau in [data-tunnel]; accelereaza la hover pe [data-boost] ─── */
 function tunnel() {
-  const foot = document.querySelector('.foot');
-  if (!foot || reduce) return;
+  const own = document.querySelector('[data-tunnel]');
+  const host = own || document.querySelector('.foot');
+  if (!host || reduce) return;
   const cv = document.createElement('canvas');
-  cv.className = 'foot-tunnel'; cv.setAttribute('aria-hidden', 'true');
-  foot.prepend(cv);
+  cv.className = own ? 'cta-tunnel' : 'foot-tunnel'; cv.setAttribute('aria-hidden', 'true');
+  host.prepend(cv);
   const g = cv.getContext('2d');
-  const st = Array.from({ length: 150 }, () => ({ a: Math.random() * Math.PI * 2, z: Math.random(), s: 0.4 + Math.random() * 0.6 }));
-  let W = 1, H = 1, vis = false, p = 0, sp = 0;
-  const size = () => { const r = foot.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5); W = cv.width = Math.round(r.width * d); H = cv.height = Math.round(r.height * d); };
+  const N = 150, st = Array.from({ length: N }, () => ({ a: Math.random() * Math.PI * 2, z: Math.random(), s: 0.4 + Math.random() * 0.6, hot: Math.random() < 0.18 }));
+  let W = 1, H = 1, vis = false, p = own ? 0.5 : 0, sp = 0, boost = 1, tb = 1;
+  const size = () => { const r = host.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5); W = cv.width = Math.round(r.width * d); H = cv.height = Math.round(r.height * d); };
   size(); addEventListener('resize', size);
-  new IntersectionObserver(([e]) => (vis = e.isIntersecting)).observe(foot);
+  new IntersectionObserver(([e]) => (vis = e.isIntersecting)).observe(host);
+  document.addEventListener('pointerover', e => { tb = e.target.closest?.('[data-boost]') ? 6 : 1; });
   gsap.ticker.add(() => {
     if (!vis) return;
-    const r = foot.getBoundingClientRect();
-    const tgt = Math.max(0, Math.min(1, (innerHeight - r.top) / Math.max(1, r.height)));
-    p += (tgt - p) * 0.08;
-    const v = Math.abs(lenis?.velocity || 0);
-    sp += ((p * p * 0.022 + Math.min(v, 30) * 0.0006) - sp) * 0.1;
-    g.fillStyle = 'rgba(4,32,26,.3)'; g.fillRect(0, 0, W, H);
+    if (!own) { const r = host.getBoundingClientRect(); const tgt = Math.max(0, Math.min(1, (innerHeight - r.top) / Math.max(1, r.height))); p += (tgt - p) * 0.08; }
+    boost += (tb - boost) * 0.06;
+    const v = Math.abs(getLenis()?.velocity || 0);
+    sp += ((p * p * 0.02 * boost + Math.min(v, 30) * 0.0006) - sp) * 0.1;
+    g.fillStyle = 'rgba(19,14,16,.3)'; g.fillRect(0, 0, W, H);
     const cx = W / 2, cy = H * 0.46, maxR = Math.hypot(W, H) / 2;
-    g.lineCap = 'butt';
+    g.lineCap = 'round';
     for (const s of st) {
       const z0 = s.z; s.z -= sp * s.s; if (s.z <= 0.02) { s.z = 1; s.a = Math.random() * Math.PI * 2; }
       const r0 = (1 / (z0 + 0.05)) * 0.02 * maxR * 3, r1 = (1 / (s.z + 0.05)) * 0.02 * maxR * 3;
-      const c = Math.cos(s.a), si = Math.sin(s.a), k = 1 - s.z;
-      g.strokeStyle = `rgba(${Math.round(214 + k * 29)},255,${Math.round(60 + k * 170)},${(0.15 + k * 0.85) * Math.min(1, p * 1.4)})`;
-      g.lineWidth = (0.8 + k * 2.4) * (W / 1400 + 0.4);
+      const c = Math.cos(s.a), si = Math.sin(s.a), al = (0.15 + (1 - s.z) * 0.85) * Math.min(1, p * 1.4);
+      g.strokeStyle = s.hot ? `rgba(228,87,95,${al})` : `rgba(240,233,224,${al * 0.8})`;
+      g.lineWidth = (0.6 + (1 - s.z) * 2) * (W / 1400 + 0.4);
       g.beginPath(); g.moveTo(cx + c * r0, cy + si * r0); g.lineTo(cx + c * r1, cy + si * r1); g.stroke();
     }
   });
 }
 
-/* ─── fallback View Transitions (Firefox/Safari vechi): cortina lime pe orizontala ─── */
+/* ─── Fallback View Transitions: cortina de tranzitie unde browserul nu are tranzitii cross-document ─── */
 function pageCurtain() {
   if (reduce || 'CSSViewTransitionRule' in window) return;
   const pt = document.createElement('div'); pt.className = 'pt'; pt.setAttribute('aria-hidden', 'true');
@@ -141,38 +207,45 @@ function pageCurtain() {
   try {
     if (sessionStorage.getItem(KEY) && !html.classList.contains('loading')) {
       sessionStorage.removeItem(KEY);
-      gsap.set(pt, { clipPath: 'inset(0 0 0 0)' });
-      gsap.to(pt, { clipPath: 'inset(0 100% 0 0)', duration: .75, ease: 'power4.inOut', delay: .05, onComplete: () => gsap.set(pt, { clipPath: 'inset(0 0 0 100%)' }) });
+      gsap.set(pt, { clipPath: 'inset(0% 0 0 0)' });
+      gsap.to(pt, { clipPath: 'inset(0 0 100% 0)', duration: .8, ease: 'power4.inOut', delay: .05, onComplete: () => gsap.set(pt, { clipPath: 'inset(100% 0 0 0)' }) });
     }
   } catch {}
-  addEventListener('pageshow', e => { if (e.persisted) gsap.set(pt, { clipPath: 'inset(0 0 0 100%)' }); });
+  addEventListener('pageshow', e => { if (e.persisted) gsap.set(pt, { clipPath: 'inset(100% 0 0 0)' }); });
   document.addEventListener('click', e => {
     const a = e.target.closest?.('a[href]');
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if ((a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+    if (a.target && a.target !== '_self' || a.hasAttribute('download')) return;
     const u = new URL(a.href, location.href);
     if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
     e.preventDefault();
     try { sessionStorage.setItem(KEY, '1'); } catch {}
-    gsap.fromTo(pt, { clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0)', duration: .55, ease: 'power4.inOut', onComplete: () => { location.href = u.href; } });
+    gsap.fromTo(pt, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: .6, ease: 'power4.inOut', onComplete: () => { location.href = u.href; } });
   });
 }
 
-/* ─── LOADER: cinci lumini de start, apoi „lights out" ─── */
+/* ─── LOADER ─── */
 function intro() {
   return new Promise(res => {
     const loader = document.querySelector('.loader');
-    if (!html.classList.contains('loading') || !loader) return res();
-    if (reduce) { html.classList.remove('loading'); return res(); }
-    const lights = [...loader.querySelectorAll('.lights i')], t = document.getElementById('ld-t');
-    gsap.set(loader, { clipPath: 'inset(0 0 0 0)' });
-    const tl = gsap.timeline();
-    lights.forEach((l, i) => tl.call(() => l.classList.add('on'), null, 0.25 + i * 0.3));
-    const out = 0.25 + lights.length * 0.3 + 0.55;
-    tl.call(() => { lights.forEach(l => l.classList.remove('on')); if (t) t.textContent = 'Lights out'; }, null, out)
-      .to(loader, { clipPath: 'inset(0 0 0 100%)', duration: 0.85, ease: 'power4.inOut',
-        onComplete() { html.classList.remove('loading'); gsap.set(loader, { clearProps: 'all' }); } }, out + 0.35)
-      .call(res, null, out + 0.85);
+    if (html.classList.contains('loading') && loader) {
+      const n = document.getElementById('ld-n'), o = { v: 0 };
+      gsap.to(o, {
+        v: 100,
+        duration: reduce ? 0.2 : 1.4,
+        ease: 'power2.inOut',
+        onUpdate: () => (n.textContent = String(Math.round(o.v)).padStart(3, '0')),
+        onComplete() {
+          gsap.to(loader, {
+            yPercent: -100,
+            duration: reduce ? 0.2 : 0.9,
+            ease: 'power4.inOut',
+            onComplete() { html.classList.remove('loading'); gsap.set(loader, { clearProps: 'all' }); }
+          });
+          gsap.delayedCall(reduce ? 0 : 0.45, res);
+        }
+      });
+    } else res();
   });
 }
 
@@ -184,7 +257,9 @@ export function initShell() {
     gsap.ticker.add(t => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
   }
+  setBar(document.body.classList.contains('dark') ? 'dark' : 'light');
   paint(); reveal();
+  extendMagnetic();
   document.querySelectorAll('[data-year]').forEach(e => (e.textContent = new Date().getFullYear()));
   const clocks = [...document.querySelectorAll('[data-clock]')];
   if (clocks.length) {
@@ -192,7 +267,8 @@ export function initShell() {
     const tick = () => clocks.forEach(c => (c.textContent = f.format(new Date())));
     tick(); setInterval(tick, 20000);
   }
-  cursor(); links(); tunnel(); pageCurtain();
+  cursor(); magnetic(); links(); tunnel(); pageCurtain();
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  if (!html.hasAttribute('data-home')) requestAnimationFrame(() => { tones(); ScrollTrigger.refresh(); });
   return intro();
 }

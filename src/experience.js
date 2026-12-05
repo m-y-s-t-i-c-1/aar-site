@@ -4,21 +4,17 @@ import { JOBS, loadJobs, cached } from './content.js';
 initShell();
 const el = document.getElementById('xp');
 
-let spy;
+/* randuri editoriale: data, firma uriasa, cifra-cheie, bullet-uri; fiecare se dezvaluie cu clip-path la scroll */
 function render(items) {
-  el.innerHTML = items.map((j, i) => `<article class="lr${i === 0 ? ' on' : ''}" data-reveal style="--i:${i % 3}">
-    <p class="lr-w">${esc(j.when)}${j.location ? `<small>${esc(j.location)}</small>` : ''}</p>
-    <div><h2 class="lr-c">${esc(j.company)}</h2><span class="lr-r">${esc(j.role)}</span>
-      ${j.metric ? `<p class="lr-m"><b>${esc(j.metric.value)}</b><span>${esc(j.metric.label)}</span></p>` : ''}</div>
-    <ul>${(j.bullets || []).map(b => `<li>${esc(b)}</li>`).join('')}</ul>
-  </article>`).join('');
-  reveal(el);
-  spy?.disconnect();
-  if ('IntersectionObserver' in window) {                   // randul din mijlocul ecranului se aprinde (lime)
-    spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { el.querySelectorAll('.lr.on').forEach(x => x.classList.remove('on')); e.target.classList.add('on'); } }), { rootMargin: '-45% 0px -45% 0px' });
-    el.querySelectorAll('.lr').forEach(r => spy.observe(r));
-  }
-  ScrollTrigger.refresh();
+  el.innerHTML = items.map((j, i) => `<li class="xrow" data-reveal>
+    <p class="xdate">${esc(j.when)}${j.location ? '<br>' + esc(j.location) : ''}</p>
+    <div class="xmain">
+      ${j.metric ? `<span class="xmt">${esc(j.metric.value)}<i>${esc(j.metric.label)}</i></span>` : ''}
+      <h3>${esc(j.company)}</h3>
+      <p class="xro">${esc(j.role)}</p>
+      <ul>${(j.bullets || []).map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+    </div></li>`).join('');
+  reveal(el); requestAnimationFrame(() => ScrollTrigger.refresh());
 }
 render(cached('jobs') || JOBS);
 loadJobs().then(list => list && render(list));

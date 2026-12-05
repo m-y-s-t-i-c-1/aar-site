@@ -1,63 +1,55 @@
-import { gsap, ScrollTrigger, initShell, reveal, esc, reduce } from './shell.js';
+import { initShell, esc } from './shell.js';
 import { PROJECTS, CATS, loadProjects, cached } from './content.js';
 
 initShell();
-const grid = document.getElementById('pj'), bar = document.getElementById('filters');
-let items = cached('projects') || PROJECTS, filter = 'all';
+const cyl = document.getElementById('cyl'), stage = document.getElementById('stage'), pn = document.getElementById('pn'), pd = document.getElementById('pd');
+let items = cached('projects') || PROJECTS, ang = 0, n = items.length, step = 90, sx = 0, sa = 0, down = false, moved = 0;
 
 const toSlug = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const slugOf = p => p.slug || toSlug(p.title);
-
 const real = u => /^https?:\/\//i.test(u || '');
 const bigOf = p => p.metrics?.[0]?.value || p.tools?.[0]?.split(' ')[0] || '↗';
+const mod = (i, m) => ((i % m) + m) % m;
 
 function render() {
-  grid.innerHTML = items.map((p, i) => `<li class="tile t${i % 4}" data-cat="${esc(p.cat)}" data-reveal style="--i:${i % 2}" data-cursor="Flip">
-    <div class="tile-in">
-      <div class="tile-f">
-        <span class="tag"><span>P${i + 1} · ${esc(CATS[p.cat] || p.cat || '')}</span><span>${esc(p.role || '')}</span></span>
-        <span class="big d" aria-hidden="true">${esc(bigOf(p))}</span>
-        <span><h2>${esc(p.title)}</h2><span class="flipk"><span>${esc(p.result || '')}</span><span aria-hidden="true">↻</span></span></span>
-      </div>
-      <div class="tile-b">
-        <h2>${esc(p.title)}</h2>
-        ${p.summary ? `<p class="sum">${esc(p.summary)}</p>` : ''}
-        ${p.tools?.length ? `<ul class="pills">${p.tools.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-        <a class="tile-open" href="project.html?slug=${encodeURIComponent(slugOf(p))}" aria-label="${esc(p.title)}, open case study"><span>Open case study</span><span aria-hidden="true">↗</span></a>
-      </div>
-    </div></li>`).join('');
-  reveal(grid); apply(false); genie();
-  const cats = ['all', ...new Set(items.map(p => p.cat))];
-  bar.innerHTML = '<span class="mono f-l">Filter</span>' + cats.map(c => `<button type="button" class="f${c === filter ? ' on' : ''}" data-f="${esc(c)}" aria-pressed="${c === filter}">${c === 'all' ? 'All' : esc(CATS[c] || c)}</button>`).join('');
+  n = items.length; step = 360 / n;
+  const w = parseFloat(getComputedStyle(stage).getPropertyValue('--w')) || 300;
+  stage.style.setProperty('--R', Math.max(w * 0.9, (w * 1.1) / 2 / Math.tan(Math.PI / n)) + 'px');
+  cyl.style.setProperty('--a', step + 'deg');
+  cyl.innerHTML = items.map((p, i) => `<article class="pc t${i % 4}" style="--i:${i};--m:'${esc(bigOf(p)).replace(/'/g, '')}'"><div class="fl">
+    <div class="ft"${real(p.img) ? ` style="background-image:linear-gradient(rgba(10,6,8,.45),rgba(10,6,8,.7)),url('${esc(p.img)}')"` : ''}><h3>${esc(p.title)}</h3><p>${esc(p.result || p.summary || '')}</p><em>${esc(CATS[p.cat] || p.cat || '')}</em></div>
+    <div class="bk"><p>${esc(p.summary || p.brief || '')}</p></div></div></article>`).join('');
+  go(cur(), true);
 }
-grid.addEventListener('click', e => {           // touch: tap pe tile il rastoarna (linkul din spate ramane clicabil)
-  if (e.target.closest('.tile-open')) return;
-  e.target.closest('.tile')?.classList.toggle('flipped');
+const cur = () => Math.round(-ang / step);
+function go(i, quiet) {
+  ang = -i * step; cyl.style.transform = `rotateY(${ang}deg)`;
+  const k = mod(i, n); pn.textContent = `${k + 1} / ${n}`;
+  const p = items[k], set = () => {
+    document.getElementById('pt').textContent = p.title;
+    document.getElementById('pl').textContent = p.role || CATS[p.cat] || '';
+    document.getElementById('pp').textContent = p.summary || p.brief || '';
+    document.getElementById('po').href = 'project.html?slug=' + encodeURIComponent(slugOf(p));
+    pd.style.opacity = 1;
+  };
+  if (quiet) return set();
+  pd.style.opacity = 0; setTimeout(set, 220);
+}
+
+document.getElementById('pv').onclick = () => go(cur() - 1);
+document.getElementById('nx').onclick = () => go(cur() + 1);
+stage.addEventListener('pointerdown', e => { down = true; sx = e.clientX; sa = ang; moved = 0; });
+addEventListener('pointermove', e => {
+  if (!down) return;
+  const d = e.clientX - sx; moved = Math.max(moved, Math.abs(d));
+  if (moved > 6) { cyl.classList.add('drag'); ang = sa + d * 0.35; cyl.style.transform = `rotateY(${ang}deg)`; }
 });
-/* Genie scroll (referinta Synchronized): cardul intra "tras" dintr-un punct jos si se deschide pe masura ce urci */
-function genie() {
-  ScrollTrigger.getAll().filter(t => t.vars.id === 'genie').forEach(t => t.kill());
-  if (reduce) return;
-  const from = 'polygon(40% 0%,60% 0%,100% 100%,0% 100%)', to = 'polygon(0% 0%,100% 0%,100% 100%,0% 100%)';
-  [...grid.children].forEach(li => gsap.fromTo(li, { clipPath: from, y: 90 }, {
-    clipPath: to, y: 0, ease: 'none',
-    scrollTrigger: { id: 'genie', trigger: li, start: 'top 105%', end: 'top 52%', scrub: true },
-  }));
-}
-function apply(animate) {
-  const cards = [...grid.children];
-  cards.forEach(c => (c.hidden = filter !== 'all' && c.dataset.cat !== filter));
-  if (animate && !reduce) gsap.fromTo(cards.filter(c => !c.hidden), { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.09, ease: 'power3.out', clearProps: 'transform' });
-}
-bar.addEventListener('click', e => {
-  const b = e.target.closest('.f'); if (!b) return;
-  filter = b.dataset.f;
-  bar.querySelectorAll('.f').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
-  apply(true);
-  ScrollTrigger.refresh();
+addEventListener('pointerup', e => {
+  if (!down) return; down = false; cyl.classList.remove('drag');
+  if (moved < 6) { const c = e.target.closest?.('.pc'); if (c) c.classList.toggle('flip'); }
+  go(cur());
 });
+addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(cur() - 1); if (e.key === 'ArrowRight') go(cur() + 1); });
+addEventListener('resize', () => render());
 render();
 loadProjects().then(list => { if (list) { items = list; render(); } });
-/* Object click momentum (three.js incarcat doar aici) */
-const orb = document.getElementById('orb3d');
-if (orb) import('./fx-orb.js').then(m => m.initOrb(orb, { reduce })).catch(() => {});

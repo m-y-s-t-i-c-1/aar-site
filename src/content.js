@@ -67,6 +67,16 @@ export const PROJECTS = [
     metrics: [],
   },
 ];
+
+/* Insights: note din evenimentele la care a fost (textul din postarile lui LinkedIn). Articolele din Sanity apar deasupra. */
+export const NOTES = [
+  { date: 'Dec 2026', place: 'Cambridge, MA', title: 'Startup pitch night at Industry Lab', body: 'An evening with Startup Valley, hearing founders pitch ideas from private air travel to GPS-free drone navigation and hospital drug shortages.', quote: 'The interesting part is how each company plans to commercialize, differentiate and challenge an existing market.', tags: 'Startups, AI' },
+  { date: 'Nov 2026', place: 'Boston, MA', title: 'The Health Reset: who can we trust?', body: 'A day with voices from healthcare, science, journalism and policy, hosted by A Starting Point at The Charles Hotel, on what being healthy means amid conflicting advice on nutrition, supplements and wellness.', quote: 'Information is easier than ever to generate. Telling the credible from the false is the harder problem.', tags: 'Healthcare, AI' },
+  { date: 'Nov 2026', place: 'Cambridge, MA', title: 'Boston ETA happy hour with the Search Fund Coalition', body: 'A founder dinner followed by the HBS and Boston ETA happy hour. Topics ranged from SBA lending to space medicine research, AI travel platforms and the job market.', quote: 'What I enjoyed most was how naturally the conversation moved between completely different industries.', tags: 'Entrepreneurship, Search funds' },
+  { date: 'Nov 2026', place: 'Boston, MA', title: 'TechCrunch Founder Summit 2026', body: 'One day at SoWa Power Station across AI, venture capital, cybersecurity, finance and marketing, from living neurons paired with AI models to identity for AI agents and how brands get recommended by AI.', quote: 'Came for the sessions, stayed for the people.', tags: 'Startups, Venture capital, AI' },
+  { date: 'Oct 2026', place: 'Cambridge, MA', title: 'Physical AI at MIT', body: 'The Imagination in Action summit, Minds in Motion: robotic dogs, automated checkout, wearable exoskeletons and the business questions behind each.', quote: 'The next frontier of AI is about enabling machines to interact with, navigate and transform the physical world.', tags: 'Robotics, Physical AI' },
+];
+
 export const CATS = { growth: 'Growth', product: 'Digital products', data: 'Data & analysis' };
 
 export const JOBS = [
@@ -78,11 +88,11 @@ export const JOBS = [
     'Generated 80+ qualified B2B partnership leads across Greater Boston using Apollo.io and targeted outreach strategies',
     'Supported expansion into New York and Connecticut through grassroots marketing and outreach to 250+ prospective partners',
     'Tested hyperlocal marketing strategies across three metropolitan regions to validate demand'] },
-  { role: 'Business Strategy and Growth Intern', company: 'ZM Enterprises', location: 'Prayagraj, India', when: 'Jan 2022 – Jul 2022', metric: { value: '20+', label: 'client pitch decks' }, bullets: [
+  { role: 'Business Strategy and Growth Intern', company: 'ZM Enterprises', location: 'Prayagraj, India', when: 'Jan 2022 – Jul 2022', metric: { value: '30–35%', label: 'more inquiries & conversions (est.)' }, bullets: [
     'Conducted market and competitor analysis across 5+ customer segments to improve sales targeting',
     'Supported client acquisition initiatives, contributing to an estimated 30–35% increase in inquiries and conversions',
     'Created and delivered 20+ client-facing pitch decks supporting negotiations and pipeline growth'] },
-  { role: 'Business Management Intern', company: 'GAIN9', location: 'Navi Mumbai, India', when: 'Jun 2021 – Sep 2021', bullets: [
+  { role: 'Business Management Intern', company: 'GAIN9', location: 'Navi Mumbai, India', when: 'Jun 2021 – Sep 2021', metric: { value: '20–25%', label: 'efficiency gains (est.)' }, bullets: [
     'Coordinated daily operations and cross-functional initiatives to streamline business workflows',
     'Analyzed workflows and coordination processes, contributing to estimated 20–25% improvements in efficiency',
     'Tracked KPIs and prepared progress reports to improve management visibility and decision-making'] },
@@ -131,18 +141,20 @@ export async function loadJobs() {
 
 export const loadSettings = async () => (await sanity(`*[_type == "siteSettings"][0]{name, statement, email, linkedin, instagram, github, x}`)) || {};
 
-/* Contact: email (daca exista in Sanity) + linkuri sociale. */
+/* Contact: email (daca exista in Sanity) + linkuri sociale, ca randuri .ct */
 const safeUrl = u => (/^https?:\/\//i.test(u || '') ? u : null);
 const safeMail = m => (/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(m || '') ? m : null);
+const handle = u => u.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '').replace(/^(linkedin\.com\/in\/|instagram\.com\/)/i, '');
 export function fillContact(s) {
-  const a = document.getElementById('cta-mail'), ul = document.getElementById('cta-links');
-  const mail = safeMail(s.email);
-  if (a && mail) { a.href = `mailto:${mail}`; a.removeAttribute('target'); a.removeAttribute('rel'); a.querySelector('.cta-t').textContent = mail; a.hidden = false; }
-  if (ul) {
+  const a = document.getElementById('cta-mail'), box = document.getElementById('cta-links');
+  const mail = safeMail(s.email) || 'rizv.ali@northeastern.edu';
+  if (a) { a.href = `mailto:${mail}`; a.querySelector('.cta-t').textContent = mail; }
+  if (box) {
     const rows = [['LinkedIn', safeUrl(s.linkedin) || 'https://www.linkedin.com/in/aliiirizvi'], ['Instagram', safeUrl(s.instagram) || 'https://www.instagram.com/alliiey'], ['GitHub', safeUrl(s.github)], ['X', safeUrl(s.x)]].filter(r => r[1]);
-    ul.replaceChildren(...rows.map(([label, href]) => {
-      const li = document.createElement('li'), l = document.createElement('a');
-      l.href = href; l.target = '_blank'; l.rel = 'noopener'; l.textContent = label; li.append(l); return li;
+    box.replaceChildren(...rows.map(([label, href]) => {
+      const l = document.createElement('a'), b = document.createElement('b'), sp = document.createElement('span');
+      l.href = href; l.target = '_blank'; l.rel = 'noopener'; l.dataset.boost = ''; l.dataset.cursor = 'Open';
+      b.textContent = label; sp.textContent = handle(href); l.append(b, sp); return l;
     }));
   }
 }
