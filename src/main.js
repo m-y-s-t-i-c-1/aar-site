@@ -1,5 +1,6 @@
 import { gsap, ScrollTrigger, initShell, reduce, coarse, BASE } from './shell.js';
 import { initLiquid } from './liquid.js';
+import { initDissolve } from './dissolve.js';
 
 const ready = initShell();
 
@@ -11,6 +12,8 @@ let heroVisible = true;
 new IntersectionObserver(([e]) => (heroVisible = e.isIntersecting)).observe(hero);
 (function loop(now) { requestAnimationFrame(loop); if (heroVisible) liquid.draw(now); })(0);
 document.getElementById('hint').textContent = coarse ? 'Drag to reveal' : 'Move to reveal';
+
+initDissolve(hero, document.getElementById('hero-frame'), { base: BASE, reduce, coarse, gsap, ScrollTrigger });
 
 const nameIn = gsap.utils.toArray('.name .m > span');
 if (!reduce) gsap.set(nameIn, { yPercent: 112 });
