@@ -1,3 +1,8 @@
+import "@fontsource/big-shoulders-display/latin-800";
+import "@fontsource/big-shoulders-display/latin-900";
+import "@fontsource/hanken-grotesk/latin-400";
+import "@fontsource/hanken-grotesk/latin-500";
+import "@fontsource/hanken-grotesk/latin-700";
 // Comun tuturor paginilor (v3): scroll lin (Lenis), cursor, meniu overlay, ceas Boston,
 // reveal la scroll, butoane magnetice, ton de bara (light/dark) dupa sectiune, loader.
 import gsap from 'gsap';

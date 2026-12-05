@@ -129,14 +129,14 @@ export function initLiquid(frame, cv, { base, reduce, coarse, events }) {
     }
 
     const ox = pt.x, oy = pt.y;
-    const k = coarse && idle ? .06 : .2;
+    const k = coarse && idle ? .06 : .13;
     pt.x += (pt.tx - ox) * k; pt.y += (pt.ty - oy) * k;
     const dist = Math.hypot(pt.x - px0, (pt.y - py0) * (H / W));
     const speed = Math.min(dist, .05);
-    const r = .15 + speed * 3.6 + (idle ? .02 * Math.sin(t * 2.2) : 0);
+    const r = .19 + speed * 5.2 + (idle ? .02 * Math.sin(t * 2.2) : 0);
 
     // fade
-    mx.fillStyle = reduce ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.022)'; mx.fillRect(0, 0, MW, MH);
+    mx.fillStyle = reduce ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.014)'; mx.fillRect(0, 0, MW, MH);
     if (started || introAt >= 0) {
       const steps = Math.max(1, Math.ceil(dist / (r * .3)));
       for (let i = 1; i <= steps; i++) stamp(px0 + (pt.x - px0) * i / steps, py0 + (pt.y - py0) * i / steps, r);

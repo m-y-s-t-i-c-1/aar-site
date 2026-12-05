@@ -34,9 +34,6 @@ html{background:#ebe7df}
 }
 </style>
 <script type="speculationrules">${SPEC}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>(function(){var d=document.documentElement;d.classList.add('js');try{var s=sessionStorage;if(d.hasAttribute('data-home')&&!s.getItem('aar-seen')){d.classList.add('loading');s.setItem('aar-seen','1')}}catch(e){}setTimeout(function(){d.classList.remove('loading')},6000)})()</script>`;
 
 const roll = t => `<span class="roll"><span>${t}</span><span aria-hidden="true">${t}</span></span>`;
@@ -47,7 +44,7 @@ const navHtml = file => {
   const big = LINKS.map(([n, label, href, page]) => `<a href="${href}"${page === cur ? ' aria-current="page"' : ''}><i>${n}</i>${roll(label)}</a>`).join('');
   const inline = LINKS.map(([n, label, href, page]) => `<a href="${href}"${page === cur ? ' aria-current="page"' : ''}>${roll(label)}</a>`).join('');
   return `<a class="skip" href="${skip}">Skip to content</a>
-<header class="bar"><a class="logo" href="./" aria-label="Ali Rizvi, home">Ali Rizvi</a><p class="bar-mid mono" aria-hidden="true">Boston <b data-clock>--:--</b></p><nav class="bar-nav" aria-label="Main">${inline}</nav><button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span class="bt"><span>Menu</span><span aria-hidden="true">Close</span></span><span class="bl" aria-hidden="true"><i></i><i></i></span></button></header>
+<header class="bar"><a class="logo" href="./" aria-label="Ali Rizvi, home">Ali Rizvi</a><nav class="bar-nav" aria-label="Main">${inline}</nav><button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span class="bt"><span>Menu</span><span aria-hidden="true">Close</span></span><span class="bl" aria-hidden="true"><i></i><i></i></span></button></header>
 <div class="menu" id="menu"><nav aria-label="Menu">${big}</nav><div class="menu-foot mono"><span>Boston, MA</span><a href="https://www.linkedin.com/in/aliiirizvi" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/alliiey" target="_blank" rel="noopener">Instagram</a></div></div>`;
 };
 
