@@ -190,7 +190,7 @@ function tunnel() {
       const z0 = s.z; s.z -= sp * s.s; if (s.z <= 0.02) { s.z = 1; s.a = Math.random() * Math.PI * 2; }
       const r0 = (1 / (z0 + 0.05)) * 0.02 * maxR * 3, r1 = (1 / (s.z + 0.05)) * 0.02 * maxR * 3;
       const c = Math.cos(s.a), si = Math.sin(s.a);
-      g.strokeStyle = `rgba(255,${Math.round(74 + (1 - s.z) * 140)},${Math.round(28 + (1 - s.z) * 180)},${(0.15 + (1 - s.z) * 0.85) * Math.min(1, p * 1.4)})`;
+      g.strokeStyle = `rgba(${Math.round(43 + (1 - s.z) * 190)},${Math.round(60 + (1 - s.z) * 180)},255,${(0.15 + (1 - s.z) * 0.85) * Math.min(1, p * 1.4)})`;
       g.lineWidth = (0.6 + (1 - s.z) * 2.2) * (W / 1400 + 0.4);
       g.beginPath(); g.moveTo(cx + c * r0, cy + si * r0); g.lineTo(cx + c * r1, cy + si * r1); g.stroke();
     }

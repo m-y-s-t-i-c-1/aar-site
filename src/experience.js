@@ -5,25 +5,45 @@ initShell();
 const el = document.getElementById('xp');
 
 function render(items) {
-  el.innerHTML = items.map((j, i) => `<li class="xrow${i === 0 ? ' open' : ''}" data-reveal style="--i:${i}">
-    <button class="xhead" type="button" aria-expanded="${i === 0}" aria-controls="xb${i}">
-      <span class="xwhen"><i>${String(i + 1).padStart(2, '0')}</i><b>${esc(j.when)}</b></span>
-      <span class="xtitle"><span class="xco">${esc(j.company)}</span><span class="xrole mono">${esc(j.role)}${j.location ? ' — ' + esc(j.location) : ''}</span></span>
-      ${j.metric ? `<span class="xmetric"><b>${esc(j.metric.value)}</b><small>${esc(j.metric.label)}</small></span>` : '<span class="xmetric"></span>'}
-      <span class="xplus" aria-hidden="true"></span>
-    </button>
-    <div class="xbody" id="xb${i}"><div class="xin"><ul>${(j.bullets || []).map(b => `<li>${esc(b)}</li>`).join('')}</ul></div></div>
-  </li>`).join('');
-  reveal(el);
+  el.innerHTML = items.map((j, i) => `<li class="xcard t${i % 4}" data-reveal style="--i:${i}">
+    <button class="xflip" type="button" aria-expanded="false" aria-label="${esc(j.company)}: flip card for details">
+      <span class="xface front">
+        <span class="xwhen">${esc(j.when)}</span>
+        <span><span class="xco">${esc(j.company)}</span><span class="xrole mono">${esc(j.role)}${j.location ? ' — ' + esc(j.location) : ''}</span></span>
+        ${j.metric ? `<span class="xmetric"><b>${esc(j.metric.value)}</b><small>${esc(j.metric.label)}</small></span>` : '<span></span>'}
+        <span class="xhint"><span>What I did</span><span aria-hidden="true">↻</span></span>
+      </span>
+      <span class="xface back">
+        <h3>${esc(j.company)}</h3>
+        <ul>${(j.bullets || []).map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+        <span class="xhint" style="margin-top:auto"><span>${esc(j.when)}</span><span aria-hidden="true">↻</span></span>
+      </span>
+    </button></li>`).join('');
+  reveal(el); track();
 }
 render(cached('jobs') || JOBS);
 
 el.addEventListener('click', e => {
-  const head = e.target.closest('.xhead'); if (!head) return;
-  const row = head.parentElement, open = !row.classList.contains('open');
-  el.querySelectorAll('.xrow.open').forEach(r => { r.classList.remove('open'); r.querySelector('.xhead').setAttribute('aria-expanded', 'false'); });
-  if (open) { row.classList.add('open'); head.setAttribute('aria-expanded', 'true'); }
+  const b = e.target.closest('.xflip'); if (!b) return;
+  const card = b.parentElement, on = !card.classList.contains('flipped');
+  card.classList.toggle('flipped', on); b.setAttribute('aria-expanded', on);
 });
+
+/* scroll orizontal pe desktop: cardurile trec pe langa tine; pe mobil raman verticale */
+let xmm;
+function track() {
+  xmm?.revert();
+  const pin = document.getElementById('xpin');
+  if (reduce || !pin) return;
+  xmm = gsap.matchMedia();
+  xmm.add('(min-width: 861px)', () => {
+    const dist = () => Math.max(0, el.scrollWidth - innerWidth);
+    gsap.to(el, { x: () => -dist(), ease: 'none',
+      scrollTrigger: { trigger: pin, start: 'top 8%', end: () => '+=' + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1, refreshPriority: 10 } });
+  });
+  ScrollTrigger.sort();
+  requestAnimationFrame(() => ScrollTrigger.refresh());
+}
 
 loadJobs().then(list => list && render(list));
 

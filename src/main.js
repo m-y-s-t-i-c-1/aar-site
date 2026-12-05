@@ -121,3 +121,21 @@ document.fonts?.ready.then(() => ScrollTrigger.refresh());
 /* ───────── Sanity ───────── */
 loadSettings().then(s => { if (s.statement && !/^Ali Rizvi is studying/i.test(s.statement)) { statement(s.statement.replace(/(Artificial Intelligence|Northeastern|MBA)/g, '[$1]')); ScrollTrigger.refresh(); } });
 loadProjects().then(list => { if (list) { build(list); ScrollTrigger.refresh(); } });
+
+
+/* ───────── interludiu: Growth / Strategy / & AI, dezvaluite succesiv la scroll ───────── */
+(function interlude() {
+  const sec = document.getElementById('inter');
+  if (!sec || reduce) return;
+  const ls = gsap.utils.toArray('.inter-l', sec);
+  html.classList.add('inter-js');
+  gsap.set(ls, { clipPath: 'inset(100% 0 0 0)', yPercent: 24, scale: .86 });
+  const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: '+=260%', scrub: .5, pin: true, anticipatePin: 1, refreshPriority: 10 } });
+  ls.forEach((l, i) => {
+    tl.to(l, { clipPath: 'inset(0% 0 0 0)', yPercent: 0, scale: 1, duration: 1, ease: 'power2.out' });
+    if (i < ls.length - 1) tl.to(l, { clipPath: 'inset(0 0 100% 0)', yPercent: -20, scale: 1.06, duration: .7, ease: 'power2.in' }, '+=.25');
+  });
+  tl.to({}, { duration: .35 });
+  ScrollTrigger.sort();
+  requestAnimationFrame(() => ScrollTrigger.refresh());
+})();

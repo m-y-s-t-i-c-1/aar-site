@@ -24,6 +24,7 @@ if (!a) {
     <p class="ins-empty">Try again later — or return to the index.</p>`;
 } else {
   document.title = `${a.title} · Ali Rizvi`;
+  document.querySelector('link[rel=canonical]')?.setAttribute('href', location.origin + location.pathname + '?slug=' + encodeURIComponent(slug));
   if (a.excerpt) document.querySelector('meta[name="description"]')?.setAttribute('content', a.excerpt);
 
   // OG image din cover, dacă există
@@ -44,3 +45,4 @@ if (!a) {
     </p>
     <div class="body">${renderBlocks(a.body)}</div>`;
 }
+if (!a) { const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.append(m); }

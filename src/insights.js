@@ -1,4 +1,4 @@
-import { initShell, reveal, paint, esc } from './shell.js';
+import { initShell, reveal, paint, esc, reduce, ScrollTrigger } from './shell.js';
 import { sanity, fmtDate } from './data.js';
 import { cached, remember } from './content.js';
 
@@ -15,7 +15,7 @@ const mins = a => (a.chars ? Math.max(1, Math.round(a.chars / 5 / 200)) : 0);
 const meta = a => [fmtDate(a.publishedAt), mins(a) && `${mins(a)} min read`].filter(Boolean).map(esc).join(' <span aria-hidden="true">·</span> ');
 
 const card = (a, big, i) => `<a class="icard${big ? ' big' : ''}" data-reveal style="--i:${i}" href="insight.html?slug=${encodeURIComponent(a.slug)}" data-cursor="Read">
-  <div class="icard-img" role="img" aria-label="${esc(a.alt || a.title)}" style="background-color:${['#ff4a1c', '#0b0b0a', '#7a4526', '#cfc9bd'][i % 4]}" ${a.cover ? `data-img="${esc(a.cover)}"` : ''}></div>
+  <div class="icard-img" role="img" aria-label="${esc(a.alt || a.title)}" style="background-color:${['#2b3cff', '#0b0b0a', '#7a4526', '#cfc9bd'][i % 4]}" ${a.cover ? `data-img="${esc(a.cover)}"` : ''}></div>
   <div class="icard-t">
     ${a.category ? `<p class="icard-c mono">${esc(a.category)}</p>` : ''}
     <h2>${esc(a.title)}</h2>
@@ -63,3 +63,20 @@ sanity(Q).then(r => {
     show([]);
   }
 });
+/* Flythrough 3D prin focus areas, certificari si honors (three.js incarcat doar aici) */
+(function fly() {
+  const stage = document.getElementById('fly-stage'), about = document.querySelector('.ins-about');
+  if (!stage || !about || matchMedia('(max-width: 860px)').matches) return;
+  const items = []; let tone = 0;
+  about.querySelectorAll(':scope > div').forEach(col => {
+    const group = col.querySelector('h2')?.textContent.trim() || '';
+    col.querySelectorAll('li').forEach(li => {
+      const sub = li.querySelector('small')?.textContent.trim() || '';
+      const text = [...li.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+      items.push({ group, text, sub, tone: tone++ % 4 });
+    });
+  });
+  import('./fx-fly.js').then(m => m.initFly(stage, items, { reduce })).then(ok => {
+    if (ok) { document.documentElement.classList.add('fly-on'); document.getElementById('fly').removeAttribute('aria-hidden'); requestAnimationFrame(() => ScrollTrigger.refresh()); }
+  }).catch(() => {});
+})();

@@ -5,7 +5,7 @@ import { gsap, ScrollTrigger } from './shell.js';
 
 export async function particlePortrait(host, src, { reduce = false } = {}) {
   const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
-  const gw = 150, gh = Math.round(gw * img.height / img.width);
+  const coarse_ = matchMedia('(pointer: coarse)').matches, gw = coarse_ ? 100 : 140, gh = Math.round(gw * img.height / img.width);
   const cv = document.createElement('canvas'); cv.width = gw; cv.height = gh;
   const cx = cv.getContext('2d', { willReadFrequently: true });
   cx.drawImage(img, 0, 0, gw, gh);
@@ -25,7 +25,7 @@ export async function particlePortrait(host, src, { reduce = false } = {}) {
 
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'low-power' }); } catch { return null; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, coarse_ ? 1.25 : 1.75));
   host.append(renderer.domElement);
   renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
 
@@ -74,6 +74,6 @@ export async function particlePortrait(host, src, { reduce = false } = {}) {
   let vis = false;
   new IntersectionObserver(([e]) => { const was = vis; vis = e.isIntersecting; if (vis && !was) gsap.to(U.uDis, { value: 0, duration: reduce ? .01 : 2.8, ease: 'expo.out', overwrite: true }); }).observe(host);
 
-  gsap.ticker.add((t) => { if (!vis) return; U.uT.value = t; renderer.render(scene, cam); });
+  gsap.ticker.add((t) => { if (!vis || document.hidden) return; U.uT.value = t; renderer.render(scene, cam); });
   return { burst };
 }

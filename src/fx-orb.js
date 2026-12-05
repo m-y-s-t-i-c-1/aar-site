@@ -14,11 +14,11 @@ export function initOrb(host, { reduce = false } = {}) {
   const cam = new THREE.PerspectiveCamera(38, 1, .1, 50); cam.position.z = 7;
   scene.add(new THREE.AmbientLight(0xffffff, .55));
   const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(3, 4, 5); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xff4a1c, 2.2); rim.position.set(-4, -2, -3); scene.add(rim);
+  const rim = new THREE.DirectionalLight(0x2b3cff, 2.2); rim.position.set(-4, -2, -3); scene.add(rim);
 
   const mesh = new THREE.Mesh(
     new THREE.TorusKnotGeometry(1.15, .38, 220, 28, 2, 3),
-    new THREE.MeshStandardMaterial({ color: 0xff4a1c, roughness: .32, metalness: .15 })
+    new THREE.MeshStandardMaterial({ color: 0x2b3cff, roughness: .32, metalness: .15 })
   );
   scene.add(mesh);
 
@@ -51,7 +51,7 @@ export function initOrb(host, { reduce = false } = {}) {
   new IntersectionObserver(([e]) => (vis = e.isIntersecting)).observe(host);
   const axis = new THREE.Vector3(), q = new THREE.Quaternion();
   gsap.ticker.add(() => {
-    if (!vis) return;
+    if (!vis || document.hidden) return;
     const sp = w.length();
     if (sp > 1e-5) { axis.copy(w).normalize(); q.setFromAxisAngle(axis, sp); mesh.quaternion.premultiply(q); }
     const base = reduce ? 0 : .0045;

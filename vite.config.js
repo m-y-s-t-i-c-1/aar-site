@@ -75,5 +75,5 @@ const seo = () => ({
 export default defineConfig({
   base: BASE,
   plugins: [seo()],
-  build: { target: 'esnext', rollupOptions: { input: Object.fromEntries(pages.map(f => [f.replace('.html', ''), f])) } },
+  build: { target: 'esnext', rollupOptions: { input: Object.fromEntries(pages.map(f => [f.replace('.html', ''), f])), output: { manualChunks: id => (id.includes('node_modules/three') ? 'three' : undefined) } }, chunkSizeWarningLimit: 700 },
 });

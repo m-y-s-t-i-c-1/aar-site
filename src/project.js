@@ -13,6 +13,7 @@ if (!p) {
     <p class="ins-empty">This project does not exist (yet).</p>`;
 } else {
   document.title = `${p.title} · Ali Rizvi`;
+  document.querySelector('link[rel=canonical]')?.setAttribute('href', location.origin + location.pathname + '?slug=' + encodeURIComponent(slug));
   if (p.summary) document.querySelector('meta[name="description"]')?.setAttribute('content', p.summary);
 
   const cat = CATS[p.cat] || p.cat || '';
@@ -63,3 +64,4 @@ if (!p) {
   reveal();
   requestAnimationFrame(() => { tones(); ScrollTrigger.refresh(); });
 }
+if (!p) { const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.append(m); }

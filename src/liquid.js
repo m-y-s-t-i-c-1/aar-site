@@ -26,7 +26,7 @@ void main(){
   vec2 o=vec2(gx,gy)*.42;
   vec3 b=vec3(texture2D(B,uv+o*1.08).r,texture2D(B,uv+o).g,texture2D(B,uv+o*.94).b);
   vec3 c=mix(ga,b,e);
-  c+=vec3(1.,.29,.11)*ring*.6;
+  c+=vec3(.17,.24,1.)*ring*.6;
   c+=(h(uv*900.+fract(t))-.5)*.04;
   gl_FragColor=vec4(c,1.);
 }`;

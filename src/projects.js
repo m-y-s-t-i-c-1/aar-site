@@ -16,7 +16,7 @@ function render() {
     <a class="card-link" href="project.html?slug=${encodeURIComponent(slugOf(p))}" aria-label="${esc(p.title)}, open case study"></a>
     <div class="card-cover t${i % 4}">
       ${real(p.img) ? `<div class="card-bg" role="img" aria-label="${esc(p.alt || p.title)}" style="background-image:url('${esc(p.img)}')"></div>` : ''}
-      <span class="card-n">${String(i + 1).padStart(2, '0')}</span>
+      <span class="card-n"></span>
       <span class="card-big d" aria-hidden="true">${esc(bigOf(p))}</span>
     </div>
     <div class="card-body">
