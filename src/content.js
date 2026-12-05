@@ -8,10 +8,9 @@ export const PROJECTS = [
   {
     title: 'Gift Card Guard', slug: 'gift-card-guard', cat: 'growth',
     role: 'Growth and Marketing Intern, 2026',
-    result: 'Platform growth from 150 to 2,000+ users',
+    result: 'Supported platform growth from 150 to 2,000+ users',
     summary: 'Market research, customer segmentation and onboarding analysis that supported platform growth from 150 to 2,000+ users.',
     tools: ['Market research', 'User feedback analysis'], color1: '#2038c8', color2: '#0b0f24', img: 'img/gift-card-guard.svg',
-    brief: 'Support platform growth through market research, onboarding analysis and messaging tests.',
     approach: [
       'Conducted market research and customer segmentation',
       'Analyzed user feedback and onboarding journeys to identify UX improvements and conversion opportunities',
@@ -26,7 +25,6 @@ export const PROJECTS = [
     result: '80+ qualified partnership leads across Greater Boston',
     summary: 'Targeted outreach with Apollo.io and grassroots marketing across three metropolitan regions to validate demand and support expansion into New York and Connecticut.',
     tools: ['Apollo.io', 'B2B outreach'], color1: '#3d4752', color2: '#0d1014', img: 'img/elite-home-fitness.svg',
-    brief: 'Generate B2B partnership leads in Greater Boston and support expansion into New York and Connecticut.',
     approach: [
       'Generated 80+ qualified B2B partnership leads across Greater Boston using Apollo.io and targeted outreach',
       'Supported expansion into New York and Connecticut through grassroots marketing and outreach to 250+ prospective partners',
@@ -44,7 +42,6 @@ export const PROJECTS = [
     result: 'Scaled to 4,100+ users',
     summary: 'Launched and scaled a consumer digital product by iterating on user feedback, engagement patterns, and feature adoption.',
     tools: ['Luau', 'Google Analytics', 'User feedback analysis'], color1: '#5b3426', color2: '#140b08', img: 'img/zeushood.svg',
-    brief: 'Launch and scale a consumer digital product.',
     approach: [
       'Iterated on user feedback, engagement patterns and feature adoption',
       'Used Luau, Google Analytics and user feedback analysis',
@@ -58,7 +55,6 @@ export const PROJECTS = [
     result: 'Forage job simulation',
     summary: 'Analyzed retail promotion performance data and designed a sustainability-aligned optimization strategy to improve in-store promotional effectiveness.',
     tools: ['Excel', 'Data analysis'], color1: '#26282e', color2: '#0c0d10', img: 'img/mastercard.svg',
-    brief: 'Advisors & Consulting Services Job Simulation on Forage.',
     approach: [
       'Analyzed retail promotion performance data',
       'Designed a sustainability-aligned optimization strategy to improve in-store promotional effectiveness',
@@ -68,14 +64,8 @@ export const PROJECTS = [
   },
 ];
 
-/* Insights: note din evenimentele la care a fost (textul din postarile lui LinkedIn). Articolele din Sanity apar deasupra. */
-export const NOTES = [
-  { date: 'Dec 2026', place: 'Cambridge, MA', title: 'Startup pitch night at Industry Lab', body: 'An evening with Startup Valley, hearing founders pitch ideas from private air travel to GPS-free drone navigation and hospital drug shortages.', quote: 'The interesting part is how each company plans to commercialize, differentiate and challenge an existing market.', tags: 'Startups, AI' },
-  { date: 'Nov 2026', place: 'Boston, MA', title: 'The Health Reset: who can we trust?', body: 'A day with voices from healthcare, science, journalism and policy, hosted by A Starting Point at The Charles Hotel, on what being healthy means amid conflicting advice on nutrition, supplements and wellness.', quote: 'Information is easier than ever to generate. Telling the credible from the false is the harder problem.', tags: 'Healthcare, AI' },
-  { date: 'Nov 2026', place: 'Cambridge, MA', title: 'Boston ETA happy hour with the Search Fund Coalition', body: 'A founder dinner followed by the HBS and Boston ETA happy hour. Topics ranged from SBA lending to space medicine research, AI travel platforms and the job market.', quote: 'What I enjoyed most was how naturally the conversation moved between completely different industries.', tags: 'Entrepreneurship, Search funds' },
-  { date: 'Nov 2026', place: 'Boston, MA', title: 'TechCrunch Founder Summit 2026', body: 'One day at SoWa Power Station across AI, venture capital, cybersecurity, finance and marketing, from living neurons paired with AI models to identity for AI agents and how brands get recommended by AI.', quote: 'Came for the sessions, stayed for the people.', tags: 'Startups, Venture capital, AI' },
-  { date: 'Oct 2026', place: 'Cambridge, MA', title: 'Physical AI at MIT', body: 'The Imagination in Action summit, Minds in Motion: robotic dogs, automated checkout, wearable exoskeletons and the business questions behind each.', quote: 'The next frontier of AI is about enabling machines to interact with, navigate and transform the physical world.', tags: 'Robotics, Physical AI' },
-];
+/* Insights: note scurte. Adauga doar text confirmat de client. Articolele din Sanity apar deasupra. */
+export const NOTES = [];
 
 export const CATS = { growth: 'Growth', product: 'Digital products', data: 'Data & analysis' };
 

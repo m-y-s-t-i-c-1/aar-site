@@ -25,4 +25,3 @@ ready.then(() => {
   }
 });
 if (!reduce) gsap.to('#hero-frame', { yPercent: -7, scale: 1.05, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-
