@@ -3,48 +3,24 @@ import { JOBS, loadJobs, cached } from './content.js';
 
 initShell();
 const el = document.getElementById('xp');
-let xmm;
 
+let spy;
 function render(items) {
-  el.innerHTML = items.map((j, i) => `<li class="xcard t${i % 4}" data-reveal style="--i:${i}">
-    <button class="xflip" type="button" aria-expanded="false" aria-label="${esc(j.company)}: flip card for details">
-      <span class="xface front">
-        <span class="xwhen">${esc(j.when)}</span>
-        <span><span class="xco">${esc(j.company)}</span><span class="xrole mono">${esc(j.role)}${j.location ? ' — ' + esc(j.location) : ''}</span></span>
-        ${j.metric ? `<span class="xmetric"><b>${esc(j.metric.value)}</b><small>${esc(j.metric.label)}</small></span>` : '<span></span>'}
-        <span class="xhint"><span>What I did</span><span aria-hidden="true">↻</span></span>
-      </span>
-      <span class="xface back">
-        <h3>${esc(j.company)}</h3>
-        <ul>${(j.bullets || []).map(b => `<li>${esc(b)}</li>`).join('')}</ul>
-        <span class="xhint" style="margin-top:auto"><span>${esc(j.when)}</span><span aria-hidden="true">↻</span></span>
-      </span>
-    </button></li>`).join('');
-  reveal(el); track();
+  el.innerHTML = items.map((j, i) => `<article class="lr${i === 0 ? ' on' : ''}" data-reveal style="--i:${i % 3}">
+    <p class="lr-w">${esc(j.when)}${j.location ? `<small>${esc(j.location)}</small>` : ''}</p>
+    <div><h2 class="lr-c">${esc(j.company)}</h2><span class="lr-r">${esc(j.role)}</span>
+      ${j.metric ? `<p class="lr-m"><b>${esc(j.metric.value)}</b><span>${esc(j.metric.label)}</span></p>` : ''}</div>
+    <ul>${(j.bullets || []).map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+  </article>`).join('');
+  reveal(el);
+  spy?.disconnect();
+  if ('IntersectionObserver' in window) {                   // randul din mijlocul ecranului se aprinde (lime)
+    spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { el.querySelectorAll('.lr.on').forEach(x => x.classList.remove('on')); e.target.classList.add('on'); } }), { rootMargin: '-45% 0px -45% 0px' });
+    el.querySelectorAll('.lr').forEach(r => spy.observe(r));
+  }
+  ScrollTrigger.refresh();
 }
 render(cached('jobs') || JOBS);
-
-el.addEventListener('click', e => {
-  const b = e.target.closest('.xflip'); if (!b) return;
-  const card = b.parentElement, on = !card.classList.contains('flipped');
-  card.classList.toggle('flipped', on); b.setAttribute('aria-expanded', on);
-});
-
-/* scroll orizontal pe desktop: cardurile trec pe langa tine; pe mobil raman verticale */
-function track() {
-  xmm?.revert();
-  const pin = document.getElementById('xpin');
-  if (reduce || !pin) return;
-  xmm = gsap.matchMedia();
-  xmm.add('(min-width: 861px)', () => {
-    const dist = () => Math.max(0, el.scrollWidth - innerWidth);
-    gsap.to(el, { x: () => -dist(), ease: 'none',
-      scrollTrigger: { trigger: pin, start: 'top 8%', end: () => '+=' + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1, refreshPriority: 10 } });
-  });
-  ScrollTrigger.sort();
-  requestAnimationFrame(() => ScrollTrigger.refresh());
-}
-
 loadJobs().then(list => list && render(list));
 
 /* ---------- In the room: carusel cilindric 3D (drag + scroll + inertie) ---------- */

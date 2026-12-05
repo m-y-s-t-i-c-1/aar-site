@@ -12,23 +12,28 @@ const real = u => /^https?:\/\//i.test(u || '');
 const bigOf = p => p.metrics?.[0]?.value || p.tools?.[0]?.split(' ')[0] || '↗';
 
 function render() {
-  grid.innerHTML = items.map((p, i) => `<li class="card" data-cat="${esc(p.cat)}" data-reveal style="--i:${i % 2}" data-cursor="View">
-    <a class="card-link" href="project.html?slug=${encodeURIComponent(slugOf(p))}" aria-label="${esc(p.title)}, open case study"></a>
-    <div class="card-cover t${i % 4}">
-      ${real(p.img) ? `<div class="card-bg" role="img" aria-label="${esc(p.alt || p.title)}" style="background-image:url('${esc(p.img)}')"></div>` : ''}
-      <span class="card-n"></span>
-      <span class="card-big d" aria-hidden="true">${esc(bigOf(p))}</span>
-    </div>
-    <div class="card-body">
-      <h2>${esc(p.title)}</h2>
-      <p class="card-meta mono">${[p.role, p.result].filter(Boolean).map(esc).join('<br>')}</p>
-      ${p.summary ? `<p class="card-sum">${esc(p.summary)}</p>` : ''}
-      ${p.tools?.length ? `<ul class="pills">${p.tools.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+  grid.innerHTML = items.map((p, i) => `<li class="tile t${i % 4}" data-cat="${esc(p.cat)}" data-reveal style="--i:${i % 2}" data-cursor="Flip">
+    <div class="tile-in">
+      <div class="tile-f">
+        <span class="tag"><span>P${i + 1} · ${esc(CATS[p.cat] || p.cat || '')}</span><span>${esc(p.role || '')}</span></span>
+        <span class="big d" aria-hidden="true">${esc(bigOf(p))}</span>
+        <span><h2>${esc(p.title)}</h2><span class="flipk"><span>${esc(p.result || '')}</span><span aria-hidden="true">↻</span></span></span>
+      </div>
+      <div class="tile-b">
+        <h2>${esc(p.title)}</h2>
+        ${p.summary ? `<p class="sum">${esc(p.summary)}</p>` : ''}
+        ${p.tools?.length ? `<ul class="pills">${p.tools.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+        <a class="tile-open" href="project.html?slug=${encodeURIComponent(slugOf(p))}" aria-label="${esc(p.title)}, open case study"><span>Open case study</span><span aria-hidden="true">↗</span></a>
+      </div>
     </div></li>`).join('');
   reveal(grid); apply(false); genie();
   const cats = ['all', ...new Set(items.map(p => p.cat))];
-  bar.innerHTML = '<span class="mono f-l">Filter:</span>' + cats.map(c => `<button type="button" class="f${c === filter ? ' on' : ''}" data-f="${esc(c)}" aria-pressed="${c === filter}">${c === 'all' ? 'All' : esc(CATS[c] || c)}</button>`).join('');
+  bar.innerHTML = '<span class="mono f-l">Filter</span>' + cats.map(c => `<button type="button" class="f${c === filter ? ' on' : ''}" data-f="${esc(c)}" aria-pressed="${c === filter}">${c === 'all' ? 'All' : esc(CATS[c] || c)}</button>`).join('');
 }
+grid.addEventListener('click', e => {           // touch: tap pe tile il rastoarna (linkul din spate ramane clicabil)
+  if (e.target.closest('.tile-open')) return;
+  e.target.closest('.tile')?.classList.toggle('flipped');
+});
 /* Genie scroll (referinta Synchronized): cardul intra "tras" dintr-un punct jos si se deschide pe masura ce urci */
 function genie() {
   ScrollTrigger.getAll().filter(t => t.vars.id === 'genie').forEach(t => t.kill());

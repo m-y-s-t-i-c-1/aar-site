@@ -78,11 +78,11 @@ export const JOBS = [
     'Generated 80+ qualified B2B partnership leads across Greater Boston using Apollo.io and targeted outreach strategies',
     'Supported expansion into New York and Connecticut through grassroots marketing and outreach to 250+ prospective partners',
     'Tested hyperlocal marketing strategies across three metropolitan regions to validate demand'] },
-  { role: 'Business Strategy and Growth Intern', company: 'ZM Enterprises', location: 'Prayagraj, India', when: 'Jan 2022 – Jul 2022', metric: { value: '30–35%', label: 'more inquiries & conversions (est.)' }, bullets: [
+  { role: 'Business Strategy and Growth Intern', company: 'ZM Enterprises', location: 'Prayagraj, India', when: 'Jan 2022 – Jul 2022', metric: { value: '20+', label: 'client pitch decks' }, bullets: [
     'Conducted market and competitor analysis across 5+ customer segments to improve sales targeting',
     'Supported client acquisition initiatives, contributing to an estimated 30–35% increase in inquiries and conversions',
     'Created and delivered 20+ client-facing pitch decks supporting negotiations and pipeline growth'] },
-  { role: 'Business Management Intern', company: 'GAIN9', location: 'Navi Mumbai, India', when: 'Jun 2021 – Sep 2021', metric: { value: '20–25%', label: 'efficiency gains (est.)' }, bullets: [
+  { role: 'Business Management Intern', company: 'GAIN9', location: 'Navi Mumbai, India', when: 'Jun 2021 – Sep 2021', bullets: [
     'Coordinated daily operations and cross-functional initiatives to streamline business workflows',
     'Analyzed workflows and coordination processes, contributing to estimated 20–25% improvements in efficiency',
     'Tracked KPIs and prepared progress reports to improve management visibility and decision-making'] },
@@ -136,7 +136,7 @@ const safeUrl = u => (/^https?:\/\//i.test(u || '') ? u : null);
 const safeMail = m => (/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(m || '') ? m : null);
 export function fillContact(s) {
   const a = document.getElementById('cta-mail'), ul = document.getElementById('cta-links');
-  const mail = safeMail(s.email) || 'rizv.ali@northeastern.edu';
+  const mail = safeMail(s.email);
   if (a && mail) { a.href = `mailto:${mail}`; a.removeAttribute('target'); a.removeAttribute('rel'); a.querySelector('.cta-t').textContent = mail; a.hidden = false; }
   if (ul) {
     const rows = [['LinkedIn', safeUrl(s.linkedin) || 'https://www.linkedin.com/in/aliiirizvi'], ['Instagram', safeUrl(s.instagram) || 'https://www.instagram.com/alliiey'], ['GitHub', safeUrl(s.github)], ['X', safeUrl(s.x)]].filter(r => r[1]);

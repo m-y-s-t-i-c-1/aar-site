@@ -14,11 +14,11 @@ export function initOrb(host, { reduce = false } = {}) {
   const cam = new THREE.PerspectiveCamera(38, 1, .1, 50); cam.position.z = 7;
   scene.add(new THREE.AmbientLight(0xffffff, .55));
   const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(3, 4, 5); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xc41e2d, 2.2); rim.position.set(-4, -2, -3); scene.add(rim);
+  const rim = new THREE.DirectionalLight(0xd6ff3c, 2.2); rim.position.set(-4, -2, -3); scene.add(rim);
 
   const mesh = new THREE.Mesh(
     new THREE.TorusKnotGeometry(1.15, .38, 220, 28, 2, 3),
-    new THREE.MeshStandardMaterial({ color: 0xc41e2d, roughness: .32, metalness: .15 })
+    new THREE.MeshStandardMaterial({ color: 0xd6ff3c, roughness: .28, metalness: .2 })
   );
   scene.add(mesh);
 

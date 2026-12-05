@@ -15,7 +15,7 @@ const mins = a => (a.chars ? Math.max(1, Math.round(a.chars / 5 / 200)) : 0);
 const meta = a => [fmtDate(a.publishedAt), mins(a) && `${mins(a)} min read`].filter(Boolean).map(esc).join(' <span aria-hidden="true">·</span> ');
 
 const card = (a, big, i) => `<a class="icard${big ? ' big' : ''}" data-reveal style="--i:${i}" href="insight.html?slug=${encodeURIComponent(a.slug)}" data-cursor="Read">
-  <div class="icard-img" role="img" aria-label="${esc(a.alt || a.title)}" style="background-color:${['#c41e2d', '#0b0b0a', '#7a4526', '#cfc9bd'][i % 4]}" ${a.cover ? `data-img="${esc(a.cover)}"` : ''}></div>
+  <div class="icard-img" role="img" aria-label="${esc(a.alt || a.title)}" style="background-color:${['#135a42', '#04201a', '#0a3b2d', '#d6ff3c'][i % 4]}" ${a.cover ? `data-img="${esc(a.cover)}"` : ''}></div>
   <div class="icard-t">
     ${a.category ? `<p class="icard-c mono">${esc(a.category)}</p>` : ''}
     <h2>${esc(a.title)}</h2>

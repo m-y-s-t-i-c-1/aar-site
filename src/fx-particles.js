@@ -19,7 +19,7 @@ export async function particlePortrait(host, src, { reduce = false } = {}) {
     home.push((x - gw / 2), -(y - gh / 2), (l - .5) * 14);
     const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 520;
     rnd.push(Math.cos(a) * d, Math.sin(a) * d * .8 + 60, (Math.random() - .5) * 400);
-    col.push(r * 1.1, g * 1.05, b);
+    { const k = Math.min(1, Math.max(0, (l - .08) * 1.35)); col.push(.016 + (.84 - .016) * k, .125 + (1 - .125) * k, .10 + (.235 - .10) * k); }
     size.push(.8 + Math.random() * 1.1);
   }
 

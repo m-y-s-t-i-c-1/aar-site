@@ -1,8 +1,8 @@
 // Liquid reveal v3 (WebGL).
 // Cursorul/degetul deseneaza un trail moale intr-o masca mica (canvas 2D, decay pe cadru).
 // Shaderul pragul masca dupa un zgomot fbm (margine "lichida"), deplaseaza imaginea B dupa
-// gradientul mastii (refractie + split RGB) si adauga un rim crimson.
-// A = portret (alb-negru, high-key), B = calarie (culoare).
+// gradientul mastii (refractie + split RGB) si adauga un rim lime.
+// A = portret (duotone verde->lime), B = calarie (alb-negru contrastat).
 const VS = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
 const FS = `
 precision mediump float;
@@ -21,17 +21,19 @@ void main(){
   float e=smoothstep(.47,.53,mw);
   float ring=smoothstep(.34,.47,mw)*(1.-smoothstep(.5,.62,mw));
   vec3 a=texture2D(A,uv).rgb;
-  float l=pow(dot(a,vec3(.299,.587,.114)),1.1)*.97;
-  vec3 ga=vec3(l)*vec3(1.,.985,.955);
-  vec2 o=vec2(gx,gy)*.2;
-  vec3 b=vec3(texture2D(B,uv+o*1.035).r,texture2D(B,uv+o).g,texture2D(B,uv+o*.965).b);
-  vec3 c=mix(ga,b,e);
-  c=mix(c,vec3(.77,.12,.18),ring*.62);
+  float l=smoothstep(.04,.96,pow(dot(a,vec3(.299,.587,.114)),1.05));
+  vec3 ga=mix(vec3(.016,.125,.10),vec3(.84,1.,.235),l);          // duotone verde de circuit -> lime
+  vec2 o=vec2(gx,gy)*.42;
+  vec3 b=vec3(texture2D(B,uv+o*1.08).r,texture2D(B,uv+o).g,texture2D(B,uv+o*.94).b);
+  float lb=smoothstep(.03,.97,dot(b,vec3(.299,.587,.114)));
+  vec3 bw=mix(vec3(lb),b,.12);                                    // B ramane alb-negru, cu franjuri de refractie
+  vec3 c=mix(ga,bw,e);
+  c+=vec3(.84,1.,.235)*ring*.9;
   c+=(h(uv*900.+fract(t))-.5)*.04;
   gl_FragColor=vec4(c,1.);
 }`;
 
-const MW = 480; // latimea mastii
+const MW = 300; // latimea mastii
 
 export function initLiquid(frame, cv, { base, reduce, coarse, events }) {
   const ev = events || frame;
@@ -71,7 +73,7 @@ export function initLiquid(frame, cv, { base, reduce, coarse, events }) {
 
   const grab = (cx, cy) => {
     const r = frame.getBoundingClientRect();
-    pt.tx = Math.max(0, Math.min(1, (cx - r.left) / r.width)); pt.ty = Math.max(0, Math.min(1, (cy - r.top) / r.height));
+    pt.tx = (cx - r.left) / r.width; pt.ty = (cy - r.top) / r.height;
     lastInput = performance.now(); started = true;
   };
   ev.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') grab(e.clientX, e.clientY); }, { passive: true });
@@ -129,14 +131,14 @@ export function initLiquid(frame, cv, { base, reduce, coarse, events }) {
     }
 
     const ox = pt.x, oy = pt.y;
-    const k = coarse && idle ? .06 : .13;
+    const k = coarse && idle ? .06 : .2;
     pt.x += (pt.tx - ox) * k; pt.y += (pt.ty - oy) * k;
     const dist = Math.hypot(pt.x - px0, (pt.y - py0) * (H / W));
     const speed = Math.min(dist, .05);
-    const r = .19 + speed * 5.2 + (idle ? .02 * Math.sin(t * 2.2) : 0);
+    const r = .15 + speed * 3.6 + (idle ? .02 * Math.sin(t * 2.2) : 0);
 
     // fade
-    mx.fillStyle = reduce ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.014)'; mx.fillRect(0, 0, MW, MH);
+    mx.fillStyle = reduce ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.022)'; mx.fillRect(0, 0, MW, MH);
     if (started || introAt >= 0) {
       const steps = Math.max(1, Math.ceil(dist / (r * .3)));
       for (let i = 1; i <= steps; i++) stamp(px0 + (pt.x - px0) * i / steps, py0 + (pt.y - py0) * i / steps, r);
