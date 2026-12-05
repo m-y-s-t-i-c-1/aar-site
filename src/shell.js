@@ -197,6 +197,32 @@ function tunnel() {
   });
 }
 
+/* ─── Fallback View Transitions: cortina de tranzitie unde browserul nu are tranzitii cross-document ─── */
+function pageCurtain() {
+  if (reduce || 'CSSViewTransitionRule' in window) return;
+  const pt = document.createElement('div'); pt.className = 'pt'; pt.setAttribute('aria-hidden', 'true');
+  document.body.append(pt);
+  const KEY = 'aar-pt';
+  try {
+    if (sessionStorage.getItem(KEY) && !html.classList.contains('loading')) {
+      sessionStorage.removeItem(KEY);
+      gsap.set(pt, { clipPath: 'inset(0% 0 0 0)' });
+      gsap.to(pt, { clipPath: 'inset(0 0 100% 0)', duration: .8, ease: 'power4.inOut', delay: .05, onComplete: () => gsap.set(pt, { clipPath: 'inset(100% 0 0 0)' }) });
+    }
+  } catch {}
+  addEventListener('pageshow', e => { if (e.persisted) gsap.set(pt, { clipPath: 'inset(100% 0 0 0)' }); });
+  document.addEventListener('click', e => {
+    const a = e.target.closest?.('a[href]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target && a.target !== '_self' || a.hasAttribute('download')) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
+    e.preventDefault();
+    try { sessionStorage.setItem(KEY, '1'); } catch {}
+    gsap.fromTo(pt, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: .6, ease: 'power4.inOut', onComplete: () => { location.href = u.href; } });
+  });
+}
+
 /* ─── LOADER ─── */
 function intro() {
   return new Promise(res => {
@@ -240,7 +266,7 @@ export function initShell() {
     const tick = () => clocks.forEach(c => (c.textContent = f.format(new Date())));
     tick(); setInterval(tick, 20000);
   }
-  cursor(); magnetic(); links(); tunnel();
+  cursor(); magnetic(); links(); tunnel(); pageCurtain();
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
   if (!html.hasAttribute('data-home')) requestAnimationFrame(() => { tones(); ScrollTrigger.refresh(); });
   return intro();
