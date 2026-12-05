@@ -3,6 +3,7 @@ import { JOBS, loadJobs, cached } from './content.js';
 
 initShell();
 const el = document.getElementById('xp');
+let xmm;
 
 function render(items) {
   el.innerHTML = items.map((j, i) => `<li class="xcard t${i % 4}" data-reveal style="--i:${i}">
@@ -30,7 +31,6 @@ el.addEventListener('click', e => {
 });
 
 /* scroll orizontal pe desktop: cardurile trec pe langa tine; pe mobil raman verticale */
-let xmm;
 function track() {
   xmm?.revert();
   const pin = document.getElementById('xpin');
